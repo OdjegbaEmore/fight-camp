@@ -91,7 +91,7 @@ export function renderPlanner(){
 
 // The day plans (meal_plans) live here now: "Use daily" makes one the diary's
 // fallback, "Fill this week" copies its meals into every day of the shown week
-// (a meal with several recipes rotates by weekday — see planItemsForDay).
+// (a meal with several recipes rotates Sun–Tue / Wed–Sat — see planItemsForDay).
 function renderDayPlans(){
   const ps = state.plans || [];
   el('pl_list').innerHTML = ps.length
