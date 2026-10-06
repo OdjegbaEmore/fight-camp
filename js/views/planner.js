@@ -90,7 +90,8 @@ export function renderPlanner(){
 }
 
 // The day plans (meal_plans) live here now: "Use daily" makes one the diary's
-// fallback, "Fill this week" copies its meals into every day of the shown week.
+// fallback, "Fill this week" copies its meals into every day of the shown week
+// (a meal with several recipes rotates by weekday — see planItemsForDay).
 function renderDayPlans(){
   const ps = state.plans || [];
   el('pl_list').innerHTML = ps.length
@@ -102,7 +103,7 @@ function renderDayPlans(){
           </div>
           <div class="listrow-s" style="margin:4px 0 8px;">${escapeAttr(p.description || '')}</div>
           <div class="row-between">
-            <span class="lab">${fmt(p.kcalTarget)} kcal · ${fmt(p.proteinTarget)}g protein · ${p.items.length} meals</span>
+            <span class="lab">${fmt(p.kcalTarget)} kcal · ${fmt(p.proteinTarget)}g protein · ${new Set(p.items.map(i => i.meal)).size} meals a day</span>
             ${state.planner ? `<button class="btn-quiet" data-apply="${p.id}" type="button">Fill this week</button>` : ''}
           </div>
         </div>`).join('')

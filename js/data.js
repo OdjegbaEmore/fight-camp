@@ -461,9 +461,8 @@ export async function autofillPlan(date){
   } else {
     const plan = (state.plans || []).find(p => p.active);
     if (!plan) return { added: 0, reason: 'Nothing planned for this day and no daily plan in use' };
-    for (const it of plan.items) {
-      // Stored plan items carry recipe_id; the seed file's carry only a name.
-      const r = (state.recipes || []).find(x => x.id === (it.recipe_id ?? it.recipeId) || x.name === it.name);
+    for (const it of planItemsForDay(plan, date)) {
+      const r = planRecipe(it);
       if (!r) continue;
       rows.push({
         date, meal: it.meal, food_id: null, recipe_id: r.id, name: r.name,
@@ -666,16 +665,32 @@ export async function removePlannerEntry(id){
   return ok;
 }
 
-// A day plan's meals copied into every day of the week. A slot already holding
-// that same recipe is skipped, so pressing it twice changes nothing.
+// A plan item's recipe. Stored plan items carry recipe_id; the seed file's carry only a name.
+function planRecipe(it){
+  return (state.recipes || []).find(x => x.id === (it.recipe_id ?? it.recipeId) || x.name === it.name);
+}
+
+// The plan's items for one day. A meal listed once is eaten every day; a meal
+// listed several times rotates by weekday — Monday takes the first, Tuesday the
+// second, wrapping round — so seven dinners give one per night, not seven a night.
+export function planItemsForDay(plan, date){
+  const day = (new Date(date + 'T00:00:00').getDay() + 6) % 7;   // Monday = 0
+  const byMeal = new Map();
+  for (const it of plan.items) byMeal.set(it.meal, [...(byMeal.get(it.meal) || []), it]);
+  return [...byMeal.values()].map(list => list[day % list.length]);
+}
+
+// A day plan's meals copied into every day of the week. A meal slot that already
+// has anything planned is left alone, so pressing it twice changes nothing and a
+// hand-picked dinner is never doubled up.
 export async function applyPlanToWeek(plan, monday){
-  const have = new Set((state.planner || []).map(e => `${e.date}|${e.meal}|${e.recipeId}`));
+  const have = new Set((state.planner || []).map(e => `${e.date}|${e.meal}`));
   const rows = [];
   for (let i = 0; i < 7; i++) {
     const date = isoMinusDays(monday, -i);
-    for (const it of plan.items) {
-      const r = (state.recipes || []).find(x => x.id === (it.recipe_id ?? it.recipeId) || x.name === it.name);
-      if (!r || have.has(`${date}|${it.meal}|${r.id}`)) continue;
+    for (const it of planItemsForDay(plan, date)) {
+      const r = planRecipe(it);
+      if (!r || have.has(`${date}|${it.meal}`)) continue;
       rows.push(plannerRow(date, it.meal, r));
     }
   }
