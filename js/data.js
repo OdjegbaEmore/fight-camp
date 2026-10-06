@@ -111,7 +111,7 @@ export async function loadAll(){
   state.plans = mpRes.error ? [] : (mpRes.data || []).map(r => ({
     id:r.id, name:r.name, description:r.description || '',
     kcalTarget:r.kcal_target, proteinTarget:r.protein_target,
-    items: Array.isArray(r.items) ? r.items : [], active: !!r.active
+    items: Array.isArray(r.items) ? r.items : [], active: !!r.active, createdAt: r.created_at
   }));
 
   const cRes = await sb.from('camps').select('*').order('start_date', { ascending: true });
@@ -670,14 +670,20 @@ function planRecipe(it){
   return (state.recipes || []).find(x => x.id === (it.recipe_id ?? it.recipeId) || x.name === it.name);
 }
 
-// The plan's items for one day. A meal listed once is eaten every day; a meal
-// listed several times rotates by weekday — Monday takes the first, Tuesday the
-// second, wrapping round — so seven dinners give one per night, not seven a night.
+// The plan's items for one day. A meal listed once is eaten every day. A meal
+// listed several times rotates in cooking blocks, for easier shopping: one
+// recipe Sun–Tue, the next Wed–Sat, then the next pair the following week, so
+// seven dinners come round over three and a half weeks. Block 0 is the Sun–Tue
+// of the week the plan was made.
 export function planItemsForDay(plan, date){
-  const day = (new Date(date + 'T00:00:00').getDay() + 6) % 7;   // Monday = 0
+  const sunday = d => new Date(d.getFullYear(), d.getMonth(), d.getDate() - d.getDay());
+  const d = new Date(date + 'T00:00:00');
+  const made = plan.createdAt ? new Date(plan.createdAt) : d;
+  const weeks = Math.round((sunday(d) - sunday(made)) / 86400000 / 7);   // round: DST
+  const block = weeks * 2 + (d.getDay() >= 3 ? 1 : 0);                  // Wed = 3
   const byMeal = new Map();
   for (const it of plan.items) byMeal.set(it.meal, [...(byMeal.get(it.meal) || []), it]);
-  return [...byMeal.values()].map(list => list[day % list.length]);
+  return [...byMeal.values()].map(list => list[((block % list.length) + list.length) % list.length]);
 }
 
 // A day plan's meals copied into every day of the week. A meal slot that already
