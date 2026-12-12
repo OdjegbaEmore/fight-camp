@@ -1,5 +1,36 @@
 # Fight Camp — Design System
 
+**G1 "Sage & Clay" (light) — chosen by the user 2026-12-11.** This replaces Direction 3b's
+colours, type and dark-only rule. 3b's layouts and component grammar below still apply
+except where this block overrides them.
+
+| Token | Value | Use |
+|---|---|---|
+| `--ink` | `#f4f3ec` | Screen background (creamy sage); text on green fills |
+| `--paper` | `#1b231d` | Primary text |
+| `--muted` | `#5c665c` | Secondary text, labels |
+| `--accent` | `#2f6b4f` | Deep green: live values, active state, one primary action |
+| `--accent-hover` | `#245740` | Pressed primary |
+| `--clay` | `#b5532a` | Second colour: destructive actions, highlights |
+| `--surface` / `--card` | `#ffffff` | Card fill |
+| `--accent-surface` | `#e9f1eb` | Accent card fill |
+| `--track` | `#e6e8dc` | Progress bar track |
+| lines | `rgba(27,35,29,0.08–0.14)` | Borders and rules |
+
+- **Type:** Inter Tight (labels, numerals, titles) and Inter (body). Inter Tight is wider than
+  Barlow Condensed, so uppercase letter-spacing is 0.04–0.06em, not 0.1em.
+- **Corners:** cards 14px, accent cards 16px, buttons and inputs 12px, sheets 20px top.
+  Cards carry a faint shadow. The `+` register marks are retired.
+- **Tab bar:** icon over label, frosted cream background.
+- **Light only for now.** A dark version of G1 may come later; build colours through the
+  tokens so it stays a token swap.
+- Chart colours mirror the tokens in `C` (`js/config.js`).
+
+---
+
+# Previous direction (3b), kept for its layout and grammar rules
+
+
 **Direction 3b — "softened"**
 Source of record: `Fight Camp App.dc.html` in the `design_handoff_fight_camp_tracker` bundle
 (19 screens, five tabs, both Today modes), with `Fight Camp Asset Pack.dc.html` as the

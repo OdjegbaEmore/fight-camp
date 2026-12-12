@@ -98,7 +98,7 @@ function weightLine(canvas, dates){
         label: 'Mass (lb)',
         data: dates.map(d => Number(state.entries[d].weight)),
         borderColor: C.accent,
-        backgroundColor: 'rgba(239,112,89,0.10)',
+        backgroundColor: C.accentFill,
         fill: true, tension: 0, borderWidth: 2,
         pointRadius: 0, pointHoverRadius: 4, pointBackgroundColor: C.accent
       }]
@@ -107,8 +107,8 @@ function weightLine(canvas, dates){
       responsive: true, maintainAspectRatio: false,
       plugins: { legend: { display: false } },
       scales: {
-        y: { grid:{ color:C.grid }, ticks:{ color:C.muted, font:{ family:'Barlow Condensed', size:12 } }, border:{ display:false } },
-        x: { grid:{ display:false }, ticks:{ color:C.muted, font:{ family:'Barlow Condensed', size:11 }, maxRotation:0, autoSkipPadding:16 }, border:{ color:C.grid } }
+        y: { grid:{ color:C.grid }, ticks:{ color:C.muted, font:{ family:C.font, size:12 } }, border:{ display:false } },
+        x: { grid:{ display:false }, ticks:{ color:C.muted, font:{ family:C.font, size:11 }, maxRotation:0, autoSkipPadding:16 }, border:{ color:C.grid } }
       }
     }
   });
