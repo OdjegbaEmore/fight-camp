@@ -264,7 +264,10 @@ export function setupRealtime(){
   if (realtimeChannel) return;
   const redraw = () => loadAll().then(hooks.render);
   realtimeChannel = sb.channel('fightcamp-sync');
-  ['entries','dexa_scans','settings','workouts','camps','reservations','fight_log','skill_ratings'].forEach(table => {
+  const tables = ['entries','dexa_scans','settings','workouts','camps','reservations'];
+  // Only once supabase-phase7.sql has made them: a missing table can fail the whole channel.
+  if (state.fightLog !== null && state.skillRatings !== null) tables.push('fight_log','skill_ratings');
+  tables.forEach(table => {
     realtimeChannel.on('postgres_changes', { event:'*', schema:'public', table }, redraw);
   });
   realtimeChannel.subscribe();
