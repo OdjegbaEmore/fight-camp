@@ -10,22 +10,27 @@ import { renderFuel, wireFuel, wireCookbook } from './views/fuel.js';
 import { wirePlanner, mondayOf } from './views/planner.js';
 import { renderMore, wireMore } from './views/more.js';
 import { wireEntry, refreshEntryIfOpen, openEntry } from './views/entry.js';
+import { renderFight, wireFight } from './views/fight.js';
 
 let booted = false;
 
 // ---- Routing ----
-const TABS = ['today','train','fuel','progress','more'];
+// Views, one per route. Progress and More share the Me tab.
+const TABS = ['today','train','fight','fuel','progress','more'];
+const TAB_OF = { progress:'me', more:'me' };
 
 function currentTab(){
   const h = (location.hash || '').replace(/^#\/?/, '');
+  if (h === 'me') return 'progress';
   return TABS.indexOf(h) >= 0 ? h : 'today';
 }
 
 function applyRoute(){
   const tab = currentTab();
   TABS.forEach(t => el('view-' + t).classList.toggle('on', t === tab));
+  const lit = TAB_OF[tab] || tab;
   document.querySelectorAll('.tabbar a').forEach(a => {
-    a.classList.toggle('on', a.getAttribute('data-tab') === tab);
+    a.classList.toggle('on', a.getAttribute('data-tab') === lit);
   });
   window.scrollTo(0, 0);
   // Chart.js needs a resize nudge when its canvas becomes visible after having
@@ -38,6 +43,7 @@ window.addEventListener('hashchange', applyRoute);
 function render(){
   renderToday();
   renderTrain();
+  renderFight();
   renderFuel();
   renderProgress();
   renderMore();
@@ -96,15 +102,7 @@ wireTrain();
 wireFuel();
 wireCookbook();
 wirePlanner();
-
-// The Today header pill starts a camp when none is running; while one is, it is
-// a read-only day counter.
-el('t_pill').addEventListener('click', function(){
-  if (this.classList.contains('pill-line')) {
-    location.hash = '#/progress';
-    setTimeout(startCampForm, 60);
-  }
-});
+wireFight();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });

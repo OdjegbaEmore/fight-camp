@@ -170,3 +170,12 @@ export function campStats(camp){
     scans
   };
 }
+
+// Mean of the weigh-ins in the 7 days ending on `iso`, or null.
+export function weekAverage(iso){
+  const from = isoMinusDays(iso, 6);
+  const ws = sortedDates().filter(d => d >= from && d <= iso)
+    .map(d => state.entries[d].weight).filter(w => w !== null && w !== undefined && w !== '').map(Number);
+  return ws.length ? ws.reduce((a, b) => a + b, 0) / ws.length : null;
+}
+

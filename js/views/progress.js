@@ -7,8 +7,9 @@ import { C } from '../config.js';
 import { deleteDexa, upsertEntry, saveCamp, deleteCamp } from '../data.js';
 import {
   latestWeight, weighedDatesBetween, baselineWeight, campMode, chartRange,
-  campsSorted, campStats
+  campsSorted, campStats, weekAverage, sortedDates
 } from '../calc.js';
+import { isoMinusDays } from '../util.js';
 import { openEntry } from './entry.js';
 import { tapConfirm } from '../tapconfirm.js';
 
@@ -84,27 +85,35 @@ export function renderProgress(){
   if (wDates.length) weightChart = weightLine(ctx, wDates);
   else ctx.getContext('2d').clearRect(0,0,ctx.width,ctx.height);
 
+  renderWeekSummary();
   renderDexaTable();
   renderCampPanel();
   renderCampSheet();
 }
 
+// Raw weigh-ins as faint dots, and the 7-day average as the line that matters:
+// the scale swings 4-10 lb day to day around big intake days.
 function weightLine(canvas, dates){
   return new Chart(canvas, {
     type: 'line',
     data: {
       labels: dates.map(shortDate),
       datasets: [{
-        label: 'Mass (lb)',
-        data: dates.map(d => Number(state.entries[d].weight)),
-        borderColor: C.accent,
-        backgroundColor: C.accentFill,
-        fill: true, tension: 0, borderWidth: 2,
+        label: '7-day average',
+        data: dates.map(d => { const a = weekAverage(d); return a === null ? null : Math.round(a * 10) / 10; }),
+        borderColor: C.accent, backgroundColor: C.accentFill,
+        fill: true, tension: 0.3, borderWidth: 2.5,
         pointRadius: 0, pointHoverRadius: 4, pointBackgroundColor: C.accent
+      }, {
+        label: 'Weigh-in',
+        data: dates.map(d => Number(state.entries[d].weight)),
+        borderColor: 'transparent', backgroundColor: C.muted,
+        showLine: false, pointRadius: 2.5, pointHoverRadius: 4, pointBackgroundColor: C.muted
       }]
     },
     options: {
       responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
       plugins: { legend: { display: false } },
       scales: {
         y: { grid:{ color:C.grid }, ticks:{ color:C.muted, font:{ family:C.font, size:12 } }, border:{ display:false } },
@@ -112,6 +121,38 @@ function weightLine(canvas, dates){
       }
     }
   });
+}
+
+// This week (the last 7 days) against the 7 before it.
+function renderWeekSummary(){
+  const t = todayISO();
+  const span = (endIso) => {
+    const from = isoMinusDays(endIso, 6);
+    const inR = d => d >= from && d <= endIso;
+    const ws = state.workouts.filter(w => inR(w.date));
+    const spars = (state.fightLog || []).filter(x => x.kind === 'spar' && inR(x.date));
+    return {
+      avg: weekAverage(endIso),
+      sessions: ws.length,
+      kcal: ws.reduce((a, w) => a + (Number(w.calories) || 0), 0),
+      mins: ws.reduce((a, w) => a + (Number(w.minutes) || 0), 0),
+      spars: spars.length,
+      rounds: spars.reduce((a, x) => a + (Number(x.rounds) || 0), 0)
+    };
+  };
+  const now = span(t), prev = span(isoMinusDays(t, 7));
+  const diff = (a, b, d = 0, unit = '') => (a === null || b === null) ? ''
+    : `<span class="delta">${a - b > 0 ? '+' : a - b < 0 ? '−' : '±'}${fmt(Math.abs(a - b), d)}${unit}</span>`;
+  const rows = [
+    ['Weight (7-day avg)', now.avg === null ? '—' : fmt(now.avg, 1) + ' lb', diff(now.avg, prev.avg, 1)],
+    ['Training sessions', fmt(now.sessions), diff(now.sessions, prev.sessions)],
+    ['Time training', fmt(now.mins / 60, 1) + ' h', diff(now.mins / 60, prev.mins / 60, 1)],
+    ['Training calories', fmt(now.kcal), diff(now.kcal, prev.kcal)],
+    ['Sparring rounds', state.fightLog === null ? '—' : fmt(now.rounds), state.fightLog === null ? '' : diff(now.rounds, prev.rounds)]
+  ];
+  el('p_week').innerHTML = rows.map(([k, v, d]) => `
+    <div class="listrow"><div class="listrow-t" style="font-size:15px;">${k}</div>
+      <div style="display:flex; align-items:baseline; gap:8px;"><span class="listrow-v" style="font-size:18px;">${v}</span>${d}</div></div>`).join('');
 }
 
 function renderDexaTable(){

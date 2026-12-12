@@ -376,6 +376,87 @@
   .train-acts { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
   .net-v { font-family: var(--cond); font-size: 34px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; line-height: 1; }
 
+  /* ── redesign: Today ── */
+  .h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.01em; }
+  .stack-mid { display: flex; flex-direction: column; gap: 12px; }
+  .pill-fight { border: 1px solid var(--clay); color: var(--clay); background: transparent;
+    font-family: var(--body); font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; padding: 7px 12px; }
+  .hero-card { position: relative; display: flex; align-items: center; gap: 16px; width: 100%;
+    text-align: left; color: var(--paper); font-family: var(--body); font-weight: 400; letter-spacing: 0; padding: 16px; }
+  .ring { width: 96px; height: 96px; flex: 0 0 auto; transform: rotate(-90deg); }
+  .ring circle { fill: none; stroke-width: 9; }
+  .ring-track { stroke: var(--track); }
+  .ring-fill { stroke: var(--accent); stroke-linecap: round; transition: stroke-dasharray .4s; }
+  .ring-mid { position: absolute; left: 16px; top: 50%; width: 96px; transform: translateY(-50%);
+    display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+  .ring-v { font-family: var(--cond); font-size: 21px; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .ring-u { font-size: 10px; color: var(--muted); }
+  .hero-txt { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .hero-title { font-family: var(--cond); font-size: 21px; font-weight: 700; line-height: 1.15; }
+  .hero-sub { font-size: 13px; color: var(--muted); line-height: 1.4; }
+  .hero-sub:empty { display: none; }
+  .qa { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; }
+  .qa button { min-height: 70px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 14px; color: var(--paper);
+    font-family: var(--body); font-size: 12px; font-weight: 500; letter-spacing: 0; padding: 8px 2px; box-shadow: var(--shadow); }
+  .qa button:first-child { color: var(--accent); }
+  .qa button:active { border-color: var(--accent); }
+  .qa svg, .ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .card-title { font-family: var(--cond); font-size: 19px; font-weight: 700; line-height: 1.2; }
+  .mini-rule { height: 1px; background: var(--line-soft); }
+  .focus-sm { font-family: var(--cond); font-size: 17px; font-weight: 600; color: var(--accent); line-height: 1.25; margin-top: 2px; }
+  .duo { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+  .card.mini { display: flex; flex-direction: column; align-items: stretch; gap: 5px; text-align: left; width: 100%;
+    color: var(--paper); font-family: var(--body); font-weight: 400; letter-spacing: 0; padding: 12px 14px; }
+  .mini-v { font-family: var(--cond); font-size: 24px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .mini-v small { font-family: var(--body); font-size: 12px; font-weight: 400; color: var(--muted); }
+  .bar-track > .bar-fill { display: block; }
+  .mini .bar-track { display: block; height: 6px; }
+  .mini .bar-fill { height: 6px; }
+
+  /* ── redesign: Train ── */
+  .seg-sm button { padding: 7px 0; }
+  .combo { margin-top: 10px; padding: 10px 8px; border-radius: 12px; background: var(--card); border: 1px solid var(--accent-line); }
+  .combo-v { font-family: var(--cond); font-size: 34px; font-weight: 800; color: var(--clay); line-height: 1.1; }
+
+  /* ── redesign: Fight ── */
+  .setup-note { border-color: rgba(181,83,42,0.4); background: #fbf1ea; }
+  .fight-hero .hero-v { font-size: 44px; }
+  .field textarea { width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    color: var(--paper); font-family: var(--body); font-size: 16px; padding: 10px 12px; resize: vertical; }
+  .field textarea:focus { border-color: var(--accent); outline: none; }
+  .range { width: 100%; accent-color: var(--accent); height: 32px; }
+  .log-item { padding: 12px 0; border-bottom: 1px solid var(--line-soft); }
+  .log-item:last-child { border-bottom: 0; }
+  .log-line { font-size: 14px; line-height: 1.45; margin-top: 6px; }
+  .log-k { display: inline-block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 1px 7px; border-radius: 99px; margin-right: 6px; vertical-align: 1px; }
+  .log-k.good { background: var(--accent-surface); color: var(--accent); }
+  .log-k.fix { background: #fbeee6; color: var(--clay); }
+  .log-acts { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .log-btn { padding: 6px 10px; font-size: 12px; text-decoration: none; display: inline-block; min-height: 32px; }
+  .feel-badge { flex: 0 0 auto; font-family: var(--cond); font-size: 22px; font-weight: 800; color: var(--accent); }
+  .feel-badge small { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .skill { padding: 12px 0; border-bottom: 1px solid var(--line-soft); }
+  .skill:last-child { border-bottom: 0; }
+  .dots { display: flex; gap: 6px; }
+  .dot { width: 34px; height: 34px; padding: 0; border-radius: 99px; background: var(--track); border: 1px solid var(--line); }
+  .dot.on { background: var(--accent); border-color: var(--accent); }
+  .trend { font-size: 11px; vertical-align: 2px; }
+  .trend.up { color: var(--accent); } .trend.down { color: var(--clay); }
+  .spark { display: flex; align-items: flex-end; gap: 2px; height: 26px; flex: 0 0 auto; }
+  .spark i { display: block; width: 5px; background: var(--accent-line); border-radius: 2px; }
+  .spark i:last-child { background: var(--accent); }
+
+  /* ── redesign: Me ── */
+  .me-seg { margin-bottom: 14px; }
+  .me-seg a { flex: 1; text-align: center; text-decoration: none; color: var(--muted); font-family: var(--cond);
+    font-size: 13px; font-weight: 600; padding: 9px 0; }
+  .me-seg a.on { background: var(--accent); color: var(--ink); }
+  .delta { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .key-line { display: inline-block; width: 14px; height: 3px; border-radius: 2px; background: var(--accent); vertical-align: 3px; }
+  .key-dot { display: inline-block; width: 6px; height: 6px; border-radius: 99px; background: var(--muted); vertical-align: 1px; }
+
   /* ── login ── */
   .login-wrap { min-height: 86vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
   .login-card { width: 100%; max-width: 330px; }
@@ -408,42 +489,74 @@
 
     <!-- ══════════ TODAY ══════════ -->
     <section class="view" id="view-today">
-      <div class="screen-head">
-        <h2 class="h2" id="t_title">Today</h2>
-        <div style="display:flex; align-items:center; gap:10px;">
-          <span class="when" id="t_when">—</span>
-          <button class="pill pill-line" id="t_pill" type="button">Start camp</button>
+      <div class="screen-head" style="align-items:flex-end;">
+        <div>
+          <div class="when" id="t_when">—</div>
+          <h2 class="h2 h1" id="t_title">Today</h2>
         </div>
+        <button class="pill pill-fight" id="t_fightchip" type="button">Fight night</button>
       </div>
 
-      <div class="stack">
-        <!-- camp telemetry: only while a camp is running -->
-        <div id="t_camp_block" class="stack-tight" hidden>
-          <div class="card-accent">
-            <span class="tick-l"></span><span class="tick-r"></span>
-            <div class="lab" id="t_netlab">Net deficit today</div>
-            <div style="display:flex; align-items:baseline; gap:8px;">
-              <span class="hero-v" id="t_net">—</span>
-              <span style="font-size:14px; color:var(--muted);">kcal</span>
-            </div>
-            <div style="font-size:12.5px; color:var(--muted);" id="t_mean">—</div>
+      <div class="stack-mid">
+        <!-- weight / camp hero -->
+        <button type="button" class="card hero-card" id="t_hero" aria-label="Log today's weigh-in">
+          <svg class="ring" viewBox="0 0 92 92" aria-hidden="true">
+            <circle cx="46" cy="46" r="38" class="ring-track"/>
+            <circle cx="46" cy="46" r="38" class="ring-fill" id="t_ring" stroke-dasharray="0 239"/>
+          </svg>
+          <div class="ring-mid"><span class="ring-v" id="t_ring_v">—</span><span class="ring-u" id="t_ring_u">lb</span></div>
+          <div class="hero-txt">
+            <div class="lab" id="t_hero_lab">—</div>
+            <div class="hero-title" id="t_hero_title">—</div>
+            <div class="hero-sub" id="t_hero_sub">—</div>
+            <div class="hero-sub" id="t_hero_net"></div>
           </div>
+        </button>
 
-          <div class="card">
-            <div class="row-between lab"><span id="t_wi_top">Weigh-in —</span><span id="t_wi_right">—</span></div>
-            <div class="bar-track" style="margin:6px 0;"><div class="bar-fill" id="t_bar" style="width:0%"></div></div>
-            <div class="row-between" style="font-size:11px; color:var(--muted);"><span id="t_wi_left">—</span><span id="t_wi_out">—</span></div>
-          </div>
-
-          <div class="grid2" id="t_grid"></div>
+        <!-- quick actions -->
+        <div class="qa">
+          <button type="button" id="qa_weigh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16V8a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4z"/><path d="M12 8l2 3"/></svg>Weigh in</button>
+          <button type="button" id="qa_food"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8M15 3c2 0 3 3 3 6s-1 4-3 4v8"/></svg>Log food</button>
+          <button type="button" id="qa_rounds"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>Rounds</button>
+          <button type="button" id="qa_spar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a5 5 0 0 1 10 0v4h2a2 2 0 0 1 0 4H8a2 2 0 0 1-2-2z"/><path d="M8 20h8"/></svg>Sparring</button>
         </div>
 
-        <!-- weekly focus -->
-        <div class="card-accent">
-          <span class="tick-l"></span><span class="tick-r"></span>
-          <div class="lab" id="t_focus_eyebrow">Weekly focus</div>
-          <div class="focus-title" id="t_focus_title">—</div>
-          <div style="font-size:12.5px; color:var(--muted); line-height:1.5;" id="t_focus_body">—</div>
+        <!-- next class + this week's focus + last coach note -->
+        <div class="card stack-tight">
+          <div class="row-between">
+            <span class="lab" id="t_next_lab">Next up</span>
+            <span id="t_next_right"></span>
+          </div>
+          <div>
+            <div class="card-title" id="t_next_title">—</div>
+            <div class="listrow-s" id="t_next_meta">—</div>
+          </div>
+          <div class="mini-rule"></div>
+          <div>
+            <div class="lab" id="t_focus_eyebrow">Weekly focus</div>
+            <div class="focus-sm" id="t_focus_title">—</div>
+            <div class="note-sm" id="t_focus_body">—</div>
+          </div>
+          <div id="t_coach_block" hidden>
+            <div class="mini-rule" style="margin-bottom:9px;"></div>
+            <div class="lab">Last coach note</div>
+            <div class="note-sm" style="color:var(--paper);" id="t_coach">—</div>
+          </div>
+        </div>
+
+        <!-- fuel + fight at a glance -->
+        <div class="duo">
+          <button type="button" class="card mini" id="t_fuel_card">
+            <span class="lab">Calories</span>
+            <span class="mini-v"><span id="t_kcal">—</span><small id="t_kcal_t"></small></span>
+            <span class="bar-track"><span class="bar-fill" id="t_kcal_bar" style="width:0%"></span></span>
+            <span class="cell-n" id="t_protein">—</span>
+          </button>
+          <button type="button" class="card mini" id="t_fight_card">
+            <span class="lab">Sparring</span>
+            <span class="mini-v"><span id="t_spars">—</span><small id="t_spars_u"></small></span>
+            <span class="cell-n" id="t_spars_n">—</span>
+          </button>
         </div>
 
         <!-- tip of the day: drawn from the week's focus category -->
@@ -457,26 +570,10 @@
           </div>
         </div>
 
-        <!-- quote: off-season only -->
-        <div id="t_quote_block" class="quote-wrap">
-          <div class="quote-text" id="t_quote">—</div>
-          <div class="quote-by" id="t_quote_by">—</div>
-        </div>
-
-        <!-- next session -->
-        <div class="card row-between">
-          <div>
-            <div class="lab" style="color:var(--accent);">Next session</div>
-            <div style="font-family:var(--cond); font-size:19px;" id="t_next_title">—</div>
-            <div style="font-size:12px; color:var(--muted);" id="t_next_meta">—</div>
-          </div>
-          <div class="lab" id="t_next_right">—</div>
-        </div>
-
         <!-- training breakdown -->
         <div class="stack-tight">
           <div class="row-between">
-            <span class="lab">Training breakdown · today</span>
+            <span class="lab">Training today</span>
             <span class="lab" id="w_total">— —</span>
           </div>
           <div id="w_list"></div>
@@ -493,25 +590,26 @@
 
       <div class="stack">
         <div class="seg" id="tr_seg">
-          <button type="button" data-pane="templates" class="on">Templates</button>
-          <button type="button" data-pane="runner">Runner</button>
-          <button type="button" data-pane="history">History</button>
+          <button type="button" data-pane="templates" class="on">Workouts</button>
           <button type="button" data-pane="classes">Classes</button>
-          <button type="button" data-pane="tips">Tips</button>
-        </div>
-
-        <!-- tips library -->
-        <div id="tr_tips" class="stack-tight" hidden>
-          <div class="chips" id="tp_cats"></div>
-          <div id="tp_list"></div>
-          <div class="note-sm">Written by the weekly content task. A tip that states a figure links to its source.</div>
+          <button type="button" data-pane="history">History</button>
         </div>
 
         <!-- templates -->
         <div id="tr_templates" class="stack-tight">
-          <span class="lab">My templates</span>
+          <div class="card stack-tight">
+            <div class="row-between"><span class="lab">Combo calls in work rounds</span>
+              <button type="button" class="pill pill-line" id="cb_speak" aria-pressed="false">Spoken: off</button></div>
+            <div class="seg seg-sm" id="cb_level">
+              <button type="button" data-level="off">Off</button>
+              <button type="button" data-level="basic">Basic</button>
+              <button type="button" data-level="advanced">Advanced</button>
+            </div>
+            <div class="note-sm">The timer shows a combination every few seconds (1 jab, 2 cross, 3 lead hook, 4 rear hook, 5 lead uppercut, 6 rear uppercut). Turn on Spoken to hear it.</div>
+          </div>
+          <span class="lab" style="margin-top:6px;">My workouts</span>
           <div id="tpl_list"></div>
-          <button class="btn-dashed" id="tpl_new" type="button">+ New template</button>
+          <button class="btn-dashed" id="tpl_new" type="button">+ New workout</button>
         </div>
 
         <!-- builder -->
@@ -554,6 +652,7 @@
               <span class="tick-l"></span><span class="tick-r"></span>
               <div class="lab" id="run_phase">—</div>
               <div class="run-count" id="run_count">0:00</div>
+              <div class="combo" id="run_combo" hidden><span class="lab">Throw</span><div class="combo-v" id="run_combo_v">—</div></div>
               <div class="bar-track" style="margin-top:10px;"><div class="bar-fill" id="run_bar" style="width:0%"></div></div>
             </div>
 
@@ -598,6 +697,107 @@
           <a class="btn-ghost" id="cl_schedule" href="#" target="_blank" rel="noopener"
              style="display:block; text-align:center; text-decoration:none;">Open the gym schedule ↗</a>
           <div class="note-sm">Read from Archetype's confirmation emails. Book and cancel in the gym's app.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ FIGHT ══════════ -->
+    <section class="view" id="view-fight">
+      <div class="screen-head">
+        <h2 class="h2">Fight</h2>
+        <span class="when" id="fi_when">—</span>
+      </div>
+
+      <div class="stack-mid">
+        <div class="card setup-note" id="fi_setup" hidden>
+          <div class="lab" style="color:var(--clay);">One-time setup needed</div>
+          <div class="note-sm" style="color:var(--paper);">The Fight tab needs its database tables. Paste <b>supabase-phase7.sql</b> into the Supabase SQL editor and press Run. Until then, logs and ratings can't be saved.</div>
+        </div>
+
+        <!-- the fight -->
+        <div class="card-accent fight-hero">
+          <div class="row-between" style="align-items:flex-start;">
+            <div style="min-width:0;">
+              <div class="lab">Fight night</div>
+              <div class="card-title" id="fi_name">—</div>
+              <div class="note-sm" id="fi_meta">—</div>
+            </div>
+            <div style="text-align:right; flex:0 0 auto;">
+              <div class="hero-v" id="fi_days">—</div>
+              <div class="cell-n" id="fi_days_lab"></div>
+            </div>
+          </div>
+          <button type="button" class="btn-quiet" id="fi_edit" style="margin-top:10px;">Edit fight details</button>
+          <div id="fi_form" class="stack-tight" hidden style="margin-top:10px;">
+            <div class="field"><label for="fi_f_name">Event</label><input type="text" id="fi_f_name" placeholder="White Collar Fight Night"></div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <div class="field"><label for="fi_f_date">Date</label><input type="date" id="fi_f_date"></div>
+              <div class="field"><label for="fi_f_weight">Fight weight (lb)</label><input type="number" id="fi_f_weight" inputmode="decimal" step="0.5"></div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn-solid" id="fi_f_save" style="flex:1;">Save</button>
+              <button type="button" class="btn-quiet" id="fi_f_cancel">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2" id="fi_grid"></div>
+
+        <div class="seg" id="fi_seg">
+          <button type="button" data-pane="log" class="on">Log</button>
+          <button type="button" data-pane="skills">Skills</button>
+          <button type="button" data-pane="drills">Drills</button>
+          <button type="button" data-pane="tips">Tips</button>
+        </div>
+
+        <!-- log: sparring + coach notes -->
+        <div id="fi_log" class="stack-tight">
+          <div id="fi_addrow" style="display:flex; gap:8px;">
+            <button type="button" class="btn-solid" id="fi_add_spar" style="flex:1;">+ Sparring</button>
+            <button type="button" class="btn-ghost" id="fi_add_coach" style="flex:1;">+ Coach note</button>
+          </div>
+          <div id="lf_wrap" class="card stack-tight" hidden>
+            <div class="card-title" id="lf_title">New sparring session</div>
+            <div class="field"><label for="lf_date">Date</label><input type="date" id="lf_date"></div>
+            <div id="lf_spar_only" class="stack-tight">
+              <div style="display:grid; grid-template-columns:1fr 2fr; gap:8px;">
+                <div class="field"><label for="lf_rounds">Rounds</label><input type="number" id="lf_rounds" inputmode="numeric" min="0" max="50"></div>
+                <div class="field"><label for="lf_partner">Partner (optional)</label><input type="text" id="lf_partner" autocomplete="off"></div>
+              </div>
+              <div class="field">
+                <label for="lf_feel">How it felt: <span id="lf_feel_v">6</span> / 10</label>
+                <input type="range" id="lf_feel" min="1" max="10" step="1" value="6" class="range">
+                <div class="row-between cell-n"><span>Rough</span><span>Best yet</span></div>
+              </div>
+            </div>
+            <div id="lf_coach_only" class="field" hidden><label for="lf_class">Class or coach (optional)</label><input type="text" id="lf_class" placeholder="e.g. Boxing Ring Class, Coach Jeremy" autocomplete="off"></div>
+            <div class="field"><label for="lf_worked" id="lf_worked_lab">What worked</label><textarea id="lf_worked" rows="2"></textarea></div>
+            <div class="field"><label for="lf_fix" id="lf_fix_lab">What to fix</label><textarea id="lf_fix" rows="2"></textarea></div>
+            <div class="field"><label for="lf_video">Video link (optional)</label><input type="url" id="lf_video" placeholder="https://" autocomplete="off"></div>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn-solid" id="lf_save" style="flex:1;">Save</button>
+              <button type="button" class="btn-quiet" id="lf_cancel">Cancel</button>
+            </div>
+          </div>
+          <div id="fi_list"></div>
+        </div>
+
+        <!-- skills: rate 1-5, one rating per skill per day -->
+        <div id="fi_skills" class="stack-tight" hidden>
+          <div class="note-sm">Tap the dots to rate where each skill is today, from 1 (just starting) to 5 (a real weapon). Re-rate every week or two and the trend shows up here.</div>
+          <div id="fi_skill_list"></div>
+        </div>
+
+        <!-- drills: static library -->
+        <div id="fi_drills" class="stack-tight" hidden>
+          <div class="chips" id="fi_drill_cats"></div>
+          <div id="fi_drill_list"></div>
+        </div>
+
+        <!-- tips: from the content table -->
+        <div id="fi_tips" class="stack-tight" hidden>
+          <div class="chips" id="tp_cats"></div>
+          <div id="tp_list"></div>
         </div>
       </div>
     </section>
@@ -702,6 +902,10 @@
 
     <!-- ══════════ PROGRESS ══════════ -->
     <section class="view" id="view-progress">
+      <div class="seg me-seg">
+        <a href="#/progress" class="on">Progress</a>
+        <a href="#/more" class="">News &amp; settings</a>
+      </div>
       <div class="screen-head">
         <h2 class="h2">Progress</h2>
         <span class="when" id="p_range">—</span>
@@ -718,11 +922,16 @@
 
         <div class="card-accent">
           <span class="tick-l"></span><span class="tick-r"></span>
-          <div class="lab" id="p_scope">—</div>
+          <div class="row-between"><span class="lab" id="p_scope">—</span><span class="cell-n"><span class="key-line"></span> 7-day average &nbsp;<span class="key-dot"></span> weigh-in</span></div>
           <div class="chart-box"><canvas id="weightChart"></canvas></div>
         </div>
 
         <div class="grid2" id="p_grid"></div>
+
+        <div class="card">
+          <div class="row-between"><span class="lab">Last 7 days</span><span class="lab">vs the 7 before</span></div>
+          <div id="p_week"></div>
+        </div>
 
 
         <div class="stack-tight">
@@ -792,6 +1001,10 @@
 
     <!-- ══════════ MORE ══════════ -->
     <section class="view" id="view-more">
+      <div class="seg me-seg">
+        <a href="#/progress" class="">Progress</a>
+        <a href="#/more" class="on">News &amp; settings</a>
+      </div>
       <div class="screen-head">
         <h2 class="h2" id="mo_title">More</h2>
         <span class="when sync-status" id="mo_sync"></span>
@@ -858,11 +1071,11 @@
     </section>
 
     <nav class="tabbar">
-      <a href="#/today"    data-tab="today"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>Today</a>
-      <a href="#/train"    data-tab="train"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Train</a>
-      <a href="#/fuel"     data-tab="fuel"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8M15 3c2 0 3 3 3 6s-1 4-3 4v8"/></svg>Fuel</a>
-      <a href="#/progress" data-tab="progress"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 19l5-6 4 3 7-9"/><path d="M15 7h5v5"/></svg>Progress</a>
-      <a href="#/more"     data-tab="more"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>More</a>
+      <a href="#/today" data-tab="today"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>Today</a>
+      <a href="#/train" data-tab="train"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>Train</a>
+      <a href="#/fight" data-tab="fight"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 10a5 5 0 0 1 10 0v4h2a2 2 0 0 1 0 4H8a2 2 0 0 1-2-2z"/><path d="M8 20h8"/></svg>Fight</a>
+      <a href="#/fuel" data-tab="fuel"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8M15 3c2 0 3 3 3 6s-1 4-3 4v8"/></svg>Fuel</a>
+      <a href="#/progress" data-tab="me"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Me</a>
     </nav>
 
     <!-- ══════════ ADD FOOD SHEET ══════════ -->

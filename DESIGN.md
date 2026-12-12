@@ -26,6 +26,19 @@ except where this block overrides them.
   tokens so it stays a token swap.
 - Chart colours mirror the tokens in `C` (`js/config.js`).
 
+**Tabs (trial redesign, 2026-12-12): Today · Train · Fight · Fuel · Me.**
+
+| Tab | What's on it |
+|---|---|
+| **Today** | Weight ring (camp progress to target), quick buttons (Weigh in · Log food · Rounds · Sparring), next class + weekly focus + last coach note, calories/protein and sparring at a glance, tip, today's Myzone sessions |
+| **Train** | Workouts (templates, builder, round timer with combo calls), Classes, History |
+| **Fight** | Fight-night card (event, date, weight, countdown), 30-day readiness grid, Log (sparring + coach notes), Skills (1-5 ratings over time), Drills (static library in `js/drills.js`), Tips |
+| **Fuel** | Unchanged: Diary, Cookbook, Planner, Groceries |
+| **Me** | Progress (7-day average weight trend, last-7-days summary, DEXA, camps) and News & settings (the old More) |
+
+The Fight tab needs `supabase-phase7.sql` (fight_log, skill_ratings, settings.fight_*).
+Combo calls and their spoken switch are per-device (localStorage).
+
 ---
 
 # Previous direction (3b), kept for its layout and grammar rules

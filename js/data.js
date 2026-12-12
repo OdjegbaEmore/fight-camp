@@ -59,6 +59,9 @@ export async function loadAll(){
   if (settingsRes.data && settingsRes.data[0]) {
     const s = settingsRes.data[0];
     state.settings = { rmr: s.rmr, baseCal: s.base_cal };
+    // Phase 7 columns. Absent until supabase-phase7.sql is run, which leaves them undefined.
+    state.fight = { name: s.fight_name || '', date: s.fight_date || null,
+                    weight: s.fight_weight ?? null, ready: 'fight_date' in s };
   } else {
     state.settings = Object.assign({}, DEFAULT_SETTINGS);
     await sb.from('settings').upsert({ id: 1, rmr: state.settings.rmr, base_cal: state.settings.baseCal });
@@ -134,6 +137,19 @@ export async function loadAll(){
   state.news = nRes.error ? null : (nRes.data || []).map(r => ({
     id:r.id, url:r.url, title:r.title, source:r.source, category:r.category,
     summary:r.summary, why:r.why || '', publishedAt:r.published_at
+  }));
+
+  // Phase 7 — the Fight tab. null = table missing (supabase-phase7.sql not run).
+  const flRes = await sb.from('fight_log').select('*')
+    .order('date', { ascending: false }).order('id', { ascending: false }).limit(300);
+  state.fightLog = flRes.error ? null : (flRes.data || []).map(r => ({
+    id:r.id, date:r.date, kind:r.kind, rounds:r.rounds, partner:r.partner || '',
+    feel:r.feel, worked:r.worked || '', fix:r.fix || '', videoUrl:r.video_url || '',
+    className:r.class_name || ''
+  }));
+  const srRes = await sb.from('skill_ratings').select('*').order('date', { ascending: true });
+  state.skillRatings = srRes.error ? null : (srRes.data || []).map(r => ({
+    id:r.id, date:r.date, skill:r.skill, rating:r.rating, note:r.note || ''
   }));
 
   setSyncStatus('ok');
@@ -248,7 +264,7 @@ export function setupRealtime(){
   if (realtimeChannel) return;
   const redraw = () => loadAll().then(hooks.render);
   realtimeChannel = sb.channel('fightcamp-sync');
-  ['entries','dexa_scans','settings','workouts','camps','reservations'].forEach(table => {
+  ['entries','dexa_scans','settings','workouts','camps','reservations','fight_log','skill_ratings'].forEach(table => {
     realtimeChannel.on('postgres_changes', { event:'*', schema:'public', table }, redraw);
   });
   realtimeChannel.subscribe();
@@ -785,4 +801,52 @@ export async function clearPlannerWeek(monday){
     .gte('date', monday).lte('date', isoMinusDays(monday, -6)));
   if (ok) await loadWeek(monday);
   return ok;
+}
+
+
+// ---------------------------------------------------------------------------
+// Fight (Phase 7)
+// ---------------------------------------------------------------------------
+export async function saveFightLog(item){
+  setSyncStatus('saving');
+  const row = {
+    date: item.date, kind: item.kind,
+    rounds: item.rounds ?? null, partner: item.partner || null,
+    feel: item.feel ?? null, worked: item.worked || null, fix: item.fix || null,
+    video_url: item.videoUrl || null, class_name: item.className || null
+  };
+  const q = item.id
+    ? sb.from('fight_log').update(row).eq('id', item.id)
+    : sb.from('fight_log').insert(row);
+  const { error } = await q;
+  setSyncStatus(error ? 'error' : 'ok', error && error.message);
+  if (!error) { await loadAll(); hooks.render(); }
+  return !error;
+}
+
+export async function deleteFightLog(id){
+  setSyncStatus('saving');
+  const { error } = await sb.from('fight_log').delete().eq('id', id);
+  setSyncStatus(error ? 'error' : 'ok', error && error.message);
+  if (!error) { await loadAll(); hooks.render(); }
+}
+
+// One rating per skill per day: a second tap the same day replaces the first.
+export async function rateSkill(skill, rating, date){
+  setSyncStatus('saving');
+  const { error } = await sb.from('skill_ratings')
+    .upsert({ skill, rating, date }, { onConflict: 'skill,date' });
+  setSyncStatus(error ? 'error' : 'ok', error && error.message);
+  if (!error) { await loadAll(); hooks.render(); }
+}
+
+export async function saveFightProfile(f){
+  setSyncStatus('saving');
+  const { error } = await sb.from('settings').update({
+    fight_name: f.name || null, fight_date: f.date || null,
+    fight_weight: f.weight === '' || f.weight == null ? null : Number(f.weight)
+  }).eq('id', 1);
+  setSyncStatus(error ? 'error' : 'ok', error && error.message);
+  if (!error) { await loadAll(); hooks.render(); }
+  return !error;
 }

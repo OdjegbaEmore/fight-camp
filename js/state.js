@@ -30,6 +30,10 @@ export const state = {
   week: null,
   planner: [],
   grocery: [],
+  // Phase 7, the Fight tab. null = supabase-phase7.sql not run yet.
+  fight: { name:'', date:null, weight:null, ready:false },
+  fightLog: [],
+  skillRatings: [],
   // The date the entry sheet is currently editing. Was the Log tab's date field.
   editDate: null
 };

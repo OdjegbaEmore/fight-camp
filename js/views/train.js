@@ -1,18 +1,18 @@
-// Train — templates, builder, session runner, history, class reservations.
+// Train — workouts (templates, builder, the round timer with combo calls),
+// class reservations and history. Tips moved to the Fight tab.
 
 import { state, hooks } from '../state.js';
 import { el, fmt, shortTime, shortDate, longDate, escapeAttr, todayISO } from '../util.js';
 import { saveTemplate, deleteTemplate, logTemplateSession } from '../data.js';
 import { upcomingReservations, pastReservations, displayClass, gymLink, localNow } from '../archetype.js';
 import { tapConfirm } from '../tapconfirm.js';
-import { tips, TIP_CATEGORIES } from '../content.js';
+import { COMBOS } from '../drills.js';
 import {
   runner, startSession, pauseToggle, isPaused, skipRound, endSession,
   positionAt, expandRounds, workCount, audioState
 } from '../runner.js';
 
-let pane = 'templates';        // templates | builder | runner | history | classes | tips
-let tipCat = '';               // '' = all categories
+let pane = 'templates';        // templates | builder | runner | history | classes
 let draft = null;              // template being edited
 
 function mmss(sec){
@@ -27,33 +27,28 @@ export function renderTrain(){
   // templates mid-round, and leaving the tab must not abandon the session.
   if (runner.active) pane = 'runner';
 
+  // Templates, the builder and the runner all live under one Workouts button.
+  const seg = (pane === 'builder' || pane === 'runner') ? 'templates' : pane;
   el('tr_seg').querySelectorAll('button').forEach(b =>
-    b.classList.toggle('on', b.dataset.pane === pane));
+    b.classList.toggle('on', b.dataset.pane === seg));
 
-  ['templates','builder','runner','history','classes','tips'].forEach(p =>
+  ['templates','builder','runner','history','classes'].forEach(p =>
     el('tr_' + p).hidden = (p !== pane));
 
   if (pane === 'templates') renderTemplates();
   else if (pane === 'builder') renderBuilder();
   else if (pane === 'runner') renderRunner();
   else if (pane === 'classes') renderClasses();
-  else if (pane === 'tips') renderTips();
   else renderHistory();
 }
 
 export function setPane(p){ pane = p; hooks.render(); }
 
-// Today's "More tips" button: the Tips pane, filtered to one category ('' = all).
-export function showTips(category){
-  if (!runner.active) { pane = 'tips'; tipCat = category || ''; }   // a live session keeps the screen
-  location.hash = '#/train';
-  hooks.render();
-}
-
 // ---------------------------------------------------------------------------
 // Templates
 // ---------------------------------------------------------------------------
 function renderTemplates(){
+  renderComboSetting();
   const list = state.templates || [];
   el('tr_count').textContent = list.length
     ? `${list.length} ${list.length === 1 ? 'template' : 'templates'}` : '— —';
@@ -184,6 +179,7 @@ export function wireBuilder(){
     if (!draft) return;
     // Must be inside this tap — the audio unlock has no second chance.
     startSession(draft);
+    primeSpeech();
     setPane('runner');
   });
 }
@@ -215,6 +211,7 @@ function paintRunner(p){
     ? 'Work · ' + p.round.name
     : 'Rest';
   el('run_count').textContent = mmss(p.remaining);
+  paintCombo(p);
   el('run_count').className = 'run-count' + (p.round.kind === 'rest' ? ' rest' : '');
   el('run_bar').style.width = Math.min(100, (p.elapsed / p.total) * 100) + '%';
   el('run_elapsed').textContent = mmss(p.elapsed);
@@ -235,6 +232,64 @@ function paintRunner(p){
   el('run_queue').innerHTML = rest.length
     ? rest.map((r,i) => `<div class="listrow"><div class="listrow-t">${escapeAttr(r.name)}</div><div class="listrow-s">${clock(r.seconds)}</div></div>`).join('')
     : `<div class="empty-note">Last round.</div>`;
+}
+
+// ---------------------------------------------------------------------------
+// Combo calls — a new combination every few seconds of a work round, shown big
+// and (optionally) spoken. Derived from the round clock like everything else in
+// the runner, so pausing, skipping and backgrounding can't desync it.
+// ---------------------------------------------------------------------------
+const COMBO_KEY = 'fightcamp_combo_level';   // off | basic | advanced, per device
+const SPEAK_KEY = 'fightcamp_combo_speak';   // '1' = speak the calls
+const COMBO_EVERY = { basic: 10, advanced: 7 };
+let lastCombo = '';
+
+function comboLevel(){ try { return localStorage.getItem(COMBO_KEY) || 'off'; } catch(e) { return 'off'; } }
+function comboSpeak(){ try { return localStorage.getItem(SPEAK_KEY) === '1'; } catch(e) { return false; } }
+function setPref(k, v){ try { localStorage.setItem(k, v); } catch(e) {} }
+
+function renderComboSetting(){
+  const lvl = comboLevel();
+  el('cb_level').querySelectorAll('button').forEach(b => {
+    b.classList.toggle('on', b.dataset.level === lvl);
+    b.setAttribute('aria-pressed', String(b.dataset.level === lvl));
+  });
+  const sp = comboSpeak();
+  el('cb_speak').textContent = sp ? 'Spoken: on' : 'Spoken: off';
+  el('cb_speak').setAttribute('aria-pressed', String(sp));
+  el('cb_speak').hidden = lvl === 'off' || !('speechSynthesis' in window);
+}
+
+function paintCombo(p){
+  const lvl = comboLevel();
+  const box = el('run_combo');
+  if (lvl === 'off' || p.done || p.round.kind !== 'work') { box.hidden = true; lastCombo = ''; return; }
+  const into = p.round.seconds - p.remaining;
+  // Quiet for the first 3 s (the bell) and the last 5 s (finish strong).
+  if (into < 3 || p.remaining < 5) { box.hidden = true; return; }
+  const list = COMBOS[lvl] || COMBOS.basic;
+  const slot = Math.floor((into - 3) / COMBO_EVERY[lvl]);
+  const combo = list[(p.index * 7 + slot * 5) % list.length];
+  box.hidden = false;
+  el('run_combo_v').textContent = combo;
+  const key = p.index + ':' + slot;
+  if (key !== lastCombo) {
+    lastCombo = key;
+    if (comboSpeak() && 'speechSynthesis' in window && !isPaused()) {
+      try {
+        const u = new SpeechSynthesisUtterance(combo.replace(/-/g, ', '));
+        u.rate = 1.15;
+        speechSynthesis.cancel();
+        speechSynthesis.speak(u);
+      } catch(e) {}
+    }
+  }
+}
+
+// iOS only lets a page speak after speech has started inside a tap.
+export function primeSpeech(){
+  if (!comboSpeak() || comboLevel() === 'off' || !('speechSynthesis' in window)) return;
+  try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch(e) {}
 }
 
 export function wireRunner(){
@@ -326,49 +381,20 @@ function renderClasses(){
     : `<div class="empty-note">No past classes in the last two months.</div>`;
 }
 
-// ---------------------------------------------------------------------------
-// Tips library — written by the weekly content task, read-only here
-// ---------------------------------------------------------------------------
-function renderTips(){
-  el('tp_cats').innerHTML = [['', 'All'], ...TIP_CATEGORIES.map(c => [c, c])].map(([k, label]) =>
-    `<button type="button" class="chip-f${k === tipCat ? ' on' : ''}" data-cat="${escapeAttr(k)}"
-       aria-pressed="${k === tipCat}">${escapeAttr(label)}</button>`).join('');
-
-  if (state.content === null) {
-    el('tr_count').textContent = '— —';
-    el('tp_list').innerHTML = `<div class="empty-note">Tips could not be loaded.</div>`;
-    return;
-  }
-  const total = tips().length;
-  el('tr_count').textContent = total ? `${total} ${total === 1 ? 'tip' : 'tips'}` : '— —';
-
-  const list = tips(tipCat);
-  el('tp_list').innerHTML = list.length
-    ? list.map(t => `
-        <details class="tip">
-          <summary>
-            <span class="listrow-t">${escapeAttr(t.title)}</span>
-            <span class="listrow-s">${escapeAttr(t.category)}</span>
-          </summary>
-          <div class="tip-body">${escapeAttr(t.body)}${t.sourceUrl
-            ? ` <a href="${escapeAttr(t.sourceUrl)}" target="_blank" rel="noopener">Source ↗</a>` : ''}</div>
-        </details>`).join('')
-    : `<div class="empty-note">${total
-        ? `No ${escapeAttr(tipCat)} tips yet.`
-        : 'No tips yet. New ones are added every Sunday night.'}</div>`;
-}
-
 export function wireTrain(){
-  el('tp_cats').addEventListener('click', ev => {
-    const b = ev.target.closest('button[data-cat]');
-    if (!b) return;
-    tipCat = b.dataset.cat;
-    renderTips();
+  el('cb_level').addEventListener('click', ev => {
+    const b = ev.target.closest('button[data-level]');
+    if (b) { setPref(COMBO_KEY, b.dataset.level); renderComboSetting(); }
+  });
+  el('cb_speak').addEventListener('click', () => {
+    setPref(SPEAK_KEY, comboSpeak() ? '0' : '1');
+    renderComboSetting();
+    primeSpeech();
   });
   el('tr_seg').addEventListener('click', ev => {
     const b = ev.target.closest('button[data-pane]');
     if (!b) return;
-    if (runner.active && b.dataset.pane !== 'runner') return;  // don't strand a live session
+    if (runner.active) return;  // the runner owns Workouts until the session ends
     setPane(b.dataset.pane);
   });
   el('tpl_new').addEventListener('click', newTemplate);

@@ -1,7 +1,7 @@
 // Minimal offline cache for the Fight Camp Tracker PWA.
 // Network-first (with cache fallback) for the HTML shell so code updates show up immediately;
 // cache-first (stale-while-revalidate) for static assets that rarely change.
-const CACHE_NAME = 'fight-camp-tracker-v17';
+const CACHE_NAME = 'fight-camp-tracker-v18';
 const APP_SHELL = [
   './',
   './index.html',
@@ -23,6 +23,8 @@ const APP_SHELL = [
   './js/runner.js',
   './js/foodsearch.js',
   './js/seed-fuel.js',
+  './js/drills.js',
+  './js/views/fight.js',
   './js/views/today.js',
   './js/views/train.js',
   './js/views/planner.js',
@@ -32,7 +34,7 @@ const APP_SHELL = [
   './js/views/entry.js',
   'https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js',
-  // Direction 3b typography — if the font URL in index.html changes, change it here too.
+  // G1 typography — if the font URL in index.html changes, change it here too.
   'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@500;600;700;800&display=swap'
 ];
 
