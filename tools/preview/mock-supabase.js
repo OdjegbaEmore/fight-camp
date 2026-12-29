@@ -70,6 +70,7 @@
       getSession: async () => ({ data: { session } }),
       onAuthStateChange(){ return { data: { subscription: { unsubscribe(){} } } }; },
       signInWithPassword: async () => ({ error: null }),
+      updateUser: async ({ data }) => { session.user.user_metadata = Object.assign({}, session.user.user_metadata, data); return { data: { user: session.user }, error: null }; },
       signOut: async () => { alert('Preview: sign out does nothing here.'); }
     }
   }; } };

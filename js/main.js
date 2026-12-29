@@ -49,7 +49,7 @@ el('loginForm').addEventListener('submit', async ev => {
   const { error } = await sb.auth.signInWithPassword({ email: el('l_email').value.trim(), password: el('l_password').value });
   if (error) el('loginError').textContent = error.message;
 });
-sb.auth.onAuthStateChange((event, session) => { if (session) showApp(); else { booted = false; showLogin(); } });
+sb.auth.onAuthStateChange((event, session) => { state.user = session ? session.user : null; if (session) showApp(); else { booted = false; showLogin(); } });
 
 // ---- Boot ----
 let booting = false;
@@ -81,4 +81,4 @@ wireSheet(); wireVitals(); wireTraining(); wireFood(); wireMe();
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
 }
-sb.auth.getSession().then(({ data }) => { if (data.session) showApp(); else showLogin(); });
+sb.auth.getSession().then(({ data }) => { state.user = data.session ? data.session.user : null; if (data.session) showApp(); else showLogin(); });

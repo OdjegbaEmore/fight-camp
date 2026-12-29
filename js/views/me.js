@@ -12,9 +12,33 @@ import { sortedDates, intakeFor, burnFor, rmrFor } from '../calc.js';
 const short = iso => dayName(iso, { month:'short', day:'numeric' });
 const long = iso => dayName(iso, { month:'short', day:'numeric', year:'numeric' });
 
+// The name lives on the sign-in account (Supabase auth user_metadata.full_name),
+// so it needs no database change. Tap it to set or change it.
+const fullName = () => ((state.user && state.user.user_metadata && state.user.user_metadata.full_name) || '').trim();
+const initials = () => fullName() ? fullName().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase() : 'Me';
+function nameHead(){
+  return fullName()
+    ? `<h1><button class="h1btn" data-act="name">${esc(fullName())}</button></h1>`
+    : `<h1><button class="h1btn" data-act="name">Me</button></h1><button class="sub link" data-act="name">Add your name ›</button>`;
+}
+
+function openName(){
+  openSheet(`<h2>Your name</h2><div class="sub">Shown at the top of this tab.</div>
+    <label class="f">Full name</label><input type="text" id="nm_v" autocomplete="name" value="${esc(fullName())}">
+    <div class="gap"></div><button class="btn" id="nm_save">Save</button>`, body => {
+    body.querySelector('#nm_save').onclick = async () => {
+      const v = body.querySelector('#nm_v').value.trim();
+      if (!v) { toast('Enter your name'); return; }
+      const { data, error } = await sb.auth.updateUser({ data: { full_name: v } });
+      if (error) { toast('Could not save'); return; }
+      state.user = data.user; closeSheet(); renderMe(); toast('Saved');
+    };
+  });
+}
+
 export function renderMe(){
   el('view-me').innerHTML = `
-    <header class="top"><div><div class="when">Goal: win at White Collar Fight Night, fall 2027</div><h1>Me</h1></div><span class="avatar">OG</span></header>
+    <header class="top"><div><div class="when">Goal: win at White Collar Fight Night, fall 2027</div>${nameHead()}</div><span class="avatar">${esc(initials())}</span></header>
     ${state.phase10 ? '' : setupCard()}
     ${campCard()}
     ${scanCard()}
@@ -188,6 +212,7 @@ export function wireMe(){
     });
     else if (a === 'scan') openScan();
     else if (a === 'scan-dec') openScan({ date:'2026-12-18', weight:269.0, bf:28.2, lean:183.9, rmr:2140 });
+    else if (a === 'name') openName();
     else if (a === 'weigh') openWeigh();
     else if (a === 'rmr') openRmr();
     else if (a === 'export') exportCsv();

@@ -36,6 +36,7 @@ export const state = {
   skillRatings: [],
   oura: [],          // oura_daily rows, newest first; null = table missing
   fcWorkouts: [],    // fightcamp_workouts, newest first; null = table missing
+  user: null,       // the signed-in Supabase user (name in user_metadata.full_name)
   phase10: false,    // supabase-phase10.sql run: session notes + punch speed
   foodDays: {},      // { date: { kcal, protein, extra } } for the last 90 days; null = unreadable
   recentFoods: [],   // most-logged unplanned foods, for one-tap adds
