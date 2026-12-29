@@ -101,3 +101,24 @@ a tip stating a measured figure needs a `source_url`; every tip category keeps a
 tips (short categories are filled first, and a run that leaves one short prints `WARN`); every quote needs an attribution and
 a `source_url`; one focus per ISO week, carrying the tip category Today's daily tip is drawn from, never overwritten, and every number in it must
 appear in that week's context data (counts up to 12 excepted).
+
+---
+
+# fightcamp_sync.py — FightCamp punch tracker workouts
+
+Writes to the live database. Turns FightCamp's "Your Workout Summary" emails into
+`fightcamp_workouts` rows (date, title, type, round length, Output, Strikes, time,
+calories, avg and peak HR). Run by the HomeLab sync runner on the Air, like Myzone:
+
+```bash
+python3 tools/fightcamp_sync.py --emails emails.json --key-file PATH            # dry run
+python3 tools/fightcamp_sync.py --emails emails.json --key-file PATH --apply    # writes
+python3 tools/test_fightcamp_sync.py                                            # the rules, offline
+```
+
+- Needs `supabase-phase8.sql` run first; `--apply` refuses to write without the table.
+- One row per email, keyed on the Gmail message id, so re-runs change nothing.
+- Cuts the email at the streak line, so the "This month in FightCamp" totals never
+  overwrite the workout's own numbers.
+- Never touches `entries.training_cal`: a FightCamp session worn with the Myzone belt
+  would be counted twice.
