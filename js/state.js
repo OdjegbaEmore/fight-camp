@@ -34,6 +34,7 @@ export const state = {
   fight: { name:'', date:null, weight:null, ready:false },
   fightLog: [],
   skillRatings: [],
+  oura: [],          // oura_daily rows, newest first; null = table missing
   // The date the entry sheet is currently editing. Was the Log tab's date field.
   editDate: null
 };

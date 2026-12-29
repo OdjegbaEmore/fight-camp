@@ -453,6 +453,13 @@
   .me-seg a { flex: 1; text-align: center; text-decoration: none; color: var(--muted); font-family: var(--cond);
     font-size: 13px; font-weight: 600; padding: 9px 0; }
   .me-seg a.on { background: var(--accent); color: var(--ink); }
+  .rec-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+  .rec-grid > div { display: flex; flex-direction: column; gap: 2px; }
+  .rec-v { font-family: var(--cond); font-size: 24px; font-weight: 700; color: var(--paper); font-variant-numeric: tabular-nums; line-height: 1.15; white-space: nowrap; }
+  .rec-v small { font-size: 12px; font-weight: 500; color: var(--muted); font-family: var(--body); margin-left: 2px; }
+  .rec-call { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--accent-surface); color: var(--accent); white-space: nowrap; }
+  .rec-call.push { background: var(--accent); color: var(--ink); }
+  .rec-call.easy { background: #fbeee6; color: var(--clay); }
   .delta { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .key-line { display: inline-block; width: 14px; height: 3px; border-radius: 2px; background: var(--accent); vertical-align: 3px; }
   .key-dot { display: inline-block; width: 6px; height: 6px; border-radius: 99px; background: var(--muted); vertical-align: 1px; }
@@ -519,6 +526,20 @@
           <button type="button" id="qa_food"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8M15 3c2 0 3 3 3 6s-1 4-3 4v8"/></svg>Log food</button>
           <button type="button" id="qa_rounds"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>Rounds</button>
           <button type="button" id="qa_spar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a5 5 0 0 1 10 0v4h2a2 2 0 0 1 0 4H8a2 2 0 0 1-2-2z"/><path d="M8 20h8"/></svg>Sparring</button>
+        </div>
+
+        <!-- last night's Oura numbers and a fixed-rule training hint -->
+        <div class="card stack-tight" id="t_rec_card" hidden>
+          <div class="row-between">
+            <span class="lab" id="t_rec_lab">Recovery</span>
+            <span class="rec-call" id="t_rec_call">—</span>
+          </div>
+          <div class="rec-grid">
+            <div><span class="lab">Readiness</span><span class="rec-v" id="t_rec_ready">—</span></div>
+            <div><span class="lab">Sleep</span><span class="rec-v" id="t_rec_sleep">—</span></div>
+            <div><span class="lab">HRV</span><span class="rec-v" id="t_rec_hrv">—</span></div>
+          </div>
+          <div class="note-sm" id="t_rec_why">—</div>
         </div>
 
         <!-- next class + this week's focus + last coach note -->

@@ -11,6 +11,7 @@ import { showTips, openSparForm, daysToFight, fightStats, latestCoachNote } from
 import { openEntry } from './entry.js';
 import { openAdd } from './fuel.js';
 import { setPane as setTrainPane } from './train.js';
+import { recoveryFor, sleepText } from '../recovery.js';
 import { campMode, netFor, latestWeight, baselineWeight, weekAverage } from '../calc.js';
 
 const RING = 239;   // circumference of the r=38 ring
@@ -24,6 +25,7 @@ export function renderToday(){
     : days > 0 ? `Fight in ${fmt(days)} ${days === 1 ? 'day' : 'days'}` : days === 0 ? 'Fight day' : 'Fight done';
 
   renderHero(t);
+  renderRecovery(t);
   renderWeeklyFocus();
   renderCoachNote();
   renderGlance(t);
@@ -75,6 +77,28 @@ function renderHero(t){
 }
 
 // Fuel and sparring summaries, each a door into its tab.
+function renderRecovery(t){
+  const card = el('t_rec_card');
+  const r = state.oura ? recoveryFor(state.oura, t) : null;
+  card.hidden = !r;          // table missing or nothing synced yet
+  if (!r) return;
+  const row = r.row;
+  el('t_rec_lab').textContent = r.stale ? 'Recovery · ' + shortDate(row.day) : 'Recovery · last night';
+  const call = el('t_rec_call');
+  call.textContent = r.label;
+  call.className = 'rec-call' + (r.call === 'push' ? ' push' : r.call === 'easy' ? ' easy' : '');
+  el('t_rec_ready').textContent = row.readiness_score != null ? fmt(row.readiness_score) : '—';
+  el('t_rec_sleep').textContent = sleepText(row.total_sleep_min) || '—';
+  const hrv = el('t_rec_hrv');
+  hrv.textContent = row.avg_hrv != null ? fmt(Math.round(row.avg_hrv)) : '—';
+  if (row.avg_hrv != null){
+    const u = document.createElement('small');
+    u.textContent = r.hrvPct != null ? `ms ${r.hrvPct >= 0 ? '+' : ''}${r.hrvPct}%` : 'ms';
+    hrv.appendChild(u);
+  }
+  el('t_rec_why').textContent = r.why;
+}
+
 function renderGlance(t){
   const plan = (state.plans || []).find(p => p.active);
   const kcalT = plan && plan.kcalTarget ? Number(plan.kcalTarget) : null;

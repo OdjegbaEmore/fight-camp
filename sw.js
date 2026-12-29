@@ -1,7 +1,7 @@
 // Minimal offline cache for the Fight Camp Tracker PWA.
 // Network-first (with cache fallback) for the HTML shell so code updates show up immediately;
 // cache-first (stale-while-revalidate) for static assets that rarely change.
-const CACHE_NAME = 'fight-camp-tracker-v18';
+const CACHE_NAME = 'fight-camp-tracker-v19';
 const APP_SHELL = [
   './',
   './index.html',
@@ -24,6 +24,7 @@ const APP_SHELL = [
   './js/foodsearch.js',
   './js/seed-fuel.js',
   './js/drills.js',
+  './js/recovery.js',
   './js/views/fight.js',
   './js/views/today.js',
   './js/views/train.js',

@@ -152,6 +152,10 @@ export async function loadAll(){
     id:r.id, date:r.date, skill:r.skill, rating:r.rating, note:r.note || ''
   }));
 
+  // Phase 9 — Oura daily numbers, written by oura_sync.py on the Air. null = table missing.
+  const ouRes = await sb.from('oura_daily').select('*').order('day', { ascending: false }).limit(30);
+  state.oura = ouRes.error ? null : (ouRes.data || []);
+
   setSyncStatus('ok');
   return true;
 }
@@ -267,6 +271,7 @@ export function setupRealtime(){
   const tables = ['entries','dexa_scans','settings','workouts','camps','reservations'];
   // Only once supabase-phase7.sql has made them: a missing table can fail the whole channel.
   if (state.fightLog !== null && state.skillRatings !== null) tables.push('fight_log','skill_ratings');
+  if (state.oura !== null) tables.push('oura_daily');
   tables.forEach(table => {
     realtimeChannel.on('postgres_changes', { event:'*', schema:'public', table }, redraw);
   });
