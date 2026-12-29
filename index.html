@@ -6,1323 +6,222 @@
 <title>Fight Camp</title>
 
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#f4f3ec">
+<meta name="theme-color" content="#0d0f11">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Fight Camp">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 
-<!-- G1 type: Inter Tight carries labels + numerals, Inter carries prose.
-     sw.js caches fonts.gstatic.com so typography survives offline — update it if this changes. -->
+<!-- sw.js caches fonts.gstatic.com so the type survives offline: update it if this changes. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Inter+Tight:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <style>
-  /* ── G1 "Sage & Clay" — light. See DESIGN.md ── */
+  /* ── Dark glass. See DESIGN.md. Charts read these through js/charts.js. ── */
   :root {
-    color-scheme: light;
-    --ink:            #f4f3ec;   /* screen background; text on green fills */
-    --paper:          #1b231d;   /* primary text */
-    --muted:          #5c665c;   /* secondary text, labels */
-    --accent:         #2f6b4f;   /* deep green: live values, active state, primary action */
-    --accent-hover:   #245740;
-    --clay:           #b5532a;   /* second colour: warnings, "to go", highlights */
-    --card:           #ffffff;
-
-    --line:           rgba(27,35,29,0.12);
-    --line-soft:      rgba(27,35,29,0.08);
-    --line-bar:       rgba(27,35,29,0.14);
-    --rule:           rgba(27,35,29,0.10);
-    --surface:        #ffffff;
-    --accent-line:    rgba(47,107,79,0.35);
-    --accent-surface: #e9f1eb;
-    --track:          #e6e8dc;
-    --shadow:         0 1px 2px rgba(27,35,29,0.05);
-
-    --cond: 'Inter Tight', 'Inter', system-ui, -apple-system, sans-serif;
-    --body: 'Inter', system-ui, -apple-system, sans-serif;
-
-    --tabbar: 64px;
+    color-scheme: dark;
+    --bg:#0d0f11; --text:#eef0ec; --muted:#959e98; --accent:#7dd3a8; --accent-2:#5fbf91; --clay:#ff8a65;
+    --glass:rgba(255,255,255,0.055); --line:rgba(255,255,255,0.11); --line-soft:rgba(255,255,255,0.07);
+    --accent-surface:rgba(125,211,168,0.14); --clay-surface:rgba(255,138,101,0.15); --track:rgba(255,255,255,0.09);
+    --grad:linear-gradient(135deg,#8fe0b6,#5fbf91);
+    --cond:'Inter Tight','Inter',system-ui,-apple-system,sans-serif; --body:'Inter',system-ui,-apple-system,sans-serif;
+    --serif:'Newsreader','Iowan Old Style',Georgia,serif;
   }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  [hidden] { display:none !important; }
+  html,body { margin:0; background:var(--bg); color:var(--text); font-family:var(--body); -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:100%; }
+  body { min-height:100vh; background:
+      radial-gradient(90% 38% at 50% -6%, rgba(56,128,96,0.42), transparent 70%),
+      radial-gradient(60% 30% at 100% 30%, rgba(125,211,168,0.06), transparent 70%), var(--bg);
+    background-attachment:fixed; }
+  button { font:inherit; color:inherit; cursor:pointer; }
+  a { color:var(--accent); }
+  .app { max-width:460px; margin:0 auto; padding:calc(14px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom)); }
 
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  /* `hidden` loses to any explicit display rule, and most things toggled here are
-     flex containers. Without this, camp telemetry stays on screen off-season —
-     the one thing the mode rule says must never happen. */
-  [hidden] { display: none !important; }
-  html, body { -webkit-text-size-adjust: 100%; }
+  header.top { display:flex; align-items:flex-end; justify-content:space-between; gap:8px; margin:8px 0 14px; }
+  .when { font-size:12px; color:var(--muted); }
+  h1 { font-family:var(--cond); font-style:italic; font-size:30px; font-weight:800; letter-spacing:-.01em; margin:2px 0 0; line-height:1.1; }
+  .chip { font-size:12px; font-weight:600; padding:6px 12px; border-radius:999px; border:1px solid var(--line-soft); background:rgba(255,255,255,0.07); white-space:nowrap; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
+  .chip.green { background:var(--grad); color:var(--bg); border-color:transparent; }
+  .seg { display:flex; background:rgba(255,255,255,0.06); border-radius:999px; padding:4px; margin-bottom:12px; }
+  .seg button { flex:1; border:0; background:transparent; padding:8px 0; border-radius:999px; font-size:13px; font-weight:500; color:var(--muted); }
+  .seg button.on { background:rgba(255,255,255,0.14); color:var(--text); font-weight:600; }
+  .chips { display:flex; gap:6px; margin-bottom:10px; }
 
-  body {
-    margin: 0;
-    background: var(--ink);
-    color: var(--paper);
-    font-family: var(--body);
-    font-size: 15px;
-    line-height: 1.5;
-    padding-top: env(safe-area-inset-top);
-  }
+  .card { border-radius:22px; padding:16px; border:1px solid var(--line-soft); margin-bottom:10px;
+          background:linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.035)); }
+  .card.glow { background:radial-gradient(80% 90% at 15% 0%, rgba(125,211,168,0.16), transparent 65%), linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.035)); }
+  .card.glow-warm { background:radial-gradient(80% 90% at 85% 0%, rgba(255,138,101,0.13), transparent 65%), linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.035)); }
+  .card.tap { cursor:pointer; }
+  .lab { font-size:12.5px; font-weight:500; color:var(--muted); }
+  .row { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .big { font-weight:300; font-size:56px; line-height:1; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+  .big small { font-size:15px; font-weight:400; color:var(--muted); margin-left:3px; letter-spacing:0; }
+  .v { font-size:24px; font-weight:400; letter-spacing:-.01em; font-variant-numeric:tabular-nums; line-height:1.15; white-space:nowrap; }
+  .v small { font-size:11.5px; font-weight:500; color:var(--muted); margin-left:2px; }
+  .sub { font-size:12.5px; color:var(--muted); line-height:1.4; }
+  .note { font-size:13px; color:var(--muted); line-height:1.45; margin-top:10px; }
+  .verdict { font-family:var(--serif); font-size:27px; font-weight:400; line-height:1.15; margin:10px 0 2px; }
+  .grid3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:12px; }
+  .grid2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:12px; }
+  .grid3 > div, .grid2 > div { display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .up { color:var(--accent); } .down { color:var(--clay); }
+  .pill { font-size:12px; font-weight:600; padding:3px 10px; border-radius:999px; background:var(--accent-surface); color:var(--accent); white-space:nowrap; }
+  .pill.push { background:var(--grad); color:var(--bg); }
+  .pill.easy { background:var(--clay-surface); color:var(--clay); }
+  .pill.muted { background:var(--track); color:var(--muted); }
 
-  /* ── primitives ── */
-  .lab {
-    font-family: var(--cond); font-size: 12px; font-weight: 500;
-    letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
-  }
-  .h2 {
-    font-family: var(--cond); font-size: 24px; font-weight: 600;
-    letter-spacing: 0.005em; line-height: 1.1; margin: 0;
-  }
-  .num { font-variant-numeric: tabular-nums; }
-  .rule { height: 1px; background: var(--rule); }
+  .bar { height:6px; background:var(--track); border-radius:99px; overflow:visible; margin-top:7px; position:relative; }
+  .bar i { display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#5fbf91,#8fe0b6); box-shadow:0 0 12px rgba(125,211,168,0.35); transition:width .3s; max-width:100%; }
+  .bar i.over { background:linear-gradient(90deg,#e86f4c,#ff9a78); box-shadow:0 0 12px rgba(255,138,101,0.35); }
+  .bar .tick { position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--text); opacity:.5; border-radius:1px; }
+  .meter { margin-top:12px; } .meter .row { font-size:13px; } .meter b { font-variant-numeric:tabular-nums; font-weight:600; }
 
-  .card {
-    border: 1px solid var(--line); border-radius: 14px;
-    background: var(--surface); padding: 14px 16px; box-shadow: var(--shadow);
-  }
+  .btn { border:0; background:var(--grad); color:var(--bg); font-weight:600; font-size:15px; border-radius:999px; padding:14px; width:100%; }
+  .btn.ghost { background:rgba(255,255,255,0.07); color:var(--accent); border:1px solid var(--line-soft); }
+  .btn.warn { background:linear-gradient(135deg,#ff9a78,#e86f4c); }
+  .btn:disabled { opacity:.5; }
+  .linkish { border:0; background:none; color:var(--accent); font-weight:600; font-size:13px; padding:0; }
 
-  /* accent card — the figure a screen exists to show */
-  .card-accent {
-    position: relative;
-    border: 1px solid var(--accent-line); border-radius: 16px;
-    background: var(--accent-surface); padding: 14px 18px;
-  }
-  .card-accent::before, .card-accent::after,
-  .card-accent > .tick-l, .card-accent > .tick-r {
-    position: absolute; color: transparent; display: none;
-    font-size: 12px; line-height: 1; pointer-events: none;
-  }
-  .card-accent::before { content: "+"; top: -7px; left: -5px; }
-  .card-accent::after  { content: "+"; top: -7px; right: -5px; }
-  .card-accent > .tick-l { bottom: -8px; left: -5px; }
-  .card-accent > .tick-r { bottom: -8px; right: -5px; }
-  .card-accent > .tick-l::before, .card-accent > .tick-r::before { content: "+"; }
+  .chart { width:100%; height:150px; display:block; margin-top:8px; overflow:visible; }
+  .chart text { font-size:10px; fill:var(--muted); font-family:var(--body); }
+  .legend { display:flex; gap:12px; flex-wrap:wrap; font-size:11.5px; color:var(--muted); margin-top:4px; }
+  .legend i { display:inline-block; width:10px; height:3px; border-radius:2px; vertical-align:middle; margin-right:4px; }
+  .empty { font-size:13px; color:var(--muted); padding:18px 0 6px; text-align:center; }
 
-  .pill {
-    font-family: var(--cond); font-size: 12px; letter-spacing: 0.04em;
-    text-transform: uppercase; border-radius: 99px; padding: 3px 9px;
-    cursor: pointer; white-space: nowrap;
-  }
-  .pill-line  { border: 1px solid var(--accent); color: var(--accent); background: transparent; }
-  .pill-solid { border: 1px solid var(--accent); background: var(--accent); color: var(--ink); font-weight: 600; }
+  /* training */
+  .weeknav { display:grid; grid-template-columns:26px repeat(7,1fr) 26px; gap:4px; margin-bottom:12px; align-items:stretch; }
+  .weeknav .arr { border:0; background:none; color:var(--muted); font-size:18px; padding:0; }
+  .weeknav .day { border:1px solid var(--line-soft); background:rgba(255,255,255,0.05); border-radius:16px; padding:7px 0 8px; display:flex; flex-direction:column; align-items:center; gap:3px; }
+  .weeknav .d { font-size:10.5px; color:var(--muted); font-weight:600; }
+  .weeknav .n { font-family:var(--cond); font-size:17px; font-weight:700; }
+  .weeknav .dots { display:flex; gap:2px; height:5px; }
+  .weeknav .dots i { width:5px; height:5px; border-radius:50%; background:var(--accent); }
+  .weeknav .dots i.p { background:var(--track); }
+  .weeknav .day.today .n { color:var(--accent); }
+  .weeknav .day.on { background:var(--grad); border-color:transparent; color:var(--bg); }
+  .weeknav .day.on .d, .weeknav .day.on .n { color:var(--bg); }
+  .weeknav .day.on .dots i { background:var(--bg); } .weeknav .day.on .dots i.p { background:rgba(13,15,17,.3); }
+  .plan-line { display:flex; gap:10px; padding:9px 0; border-top:1px solid var(--line-soft); font-size:13.5px; line-height:1.4; align-items:flex-start; }
+  .plan-line:first-of-type { border-top:0; }
+  .plan-line .w { flex:0 0 30px; font-size:11px; font-weight:700; color:var(--muted); padding-top:2px; }
+  .plan-line .st { margin-left:auto; flex:0 0 auto; }
+  .sess-title { font-family:var(--cond); font-size:18px; font-weight:700; margin:2px 0 1px; }
+  .srcs { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
+  .src { font-size:11.5px; font-weight:600; padding:4px 10px; border-radius:999px; background:var(--track); color:var(--muted); border:0; }
+  .src.on { background:var(--accent-surface); color:var(--accent); }
+  .src.add { background:transparent; border:1px dashed var(--line); color:var(--accent); }
+  .stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin-top:10px; padding-top:10px; border-top:1px solid var(--line-soft); }
+  .stats > div { display:flex; flex-direction:column; gap:1px; min-width:0; }
+  .stats .v { font-size:20px; } .stats .lab { font-size:11px; }
+  .notebox { margin-top:10px; padding:10px 12px; background:rgba(255,255,255,0.045); border:1px solid var(--line-soft); border-radius:14px; font-size:13px; line-height:1.45; }
+  .notebox + .notebox { margin-top:6px; }
+  .notebox b { font-weight:600; }
+  .k { display:inline-block; font-size:10.5px; font-weight:700; padding:1px 6px; border-radius:5px; margin-right:4px; }
+  .k.good { background:var(--accent-surface); color:var(--accent); } .k.fix { background:var(--clay-surface); color:var(--clay); }
+  .section-h { display:flex; justify-content:space-between; align-items:baseline; margin:16px 2px 8px; }
 
-  .grid2 {
-    display: grid; grid-template-columns: 1fr 1fr;
-    border: 1px solid var(--line); border-radius: 12px;
-    overflow: hidden; background: var(--surface);
-  }
-  .grid2 > div { padding: 8px 13px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .grid2 > div:nth-child(2n) { border-right: 0; }
-  .grid2 > div:nth-last-child(-n+2) { border-bottom: 0; }
-  .grid2 .lab { line-height: 1.3; min-height: 1.3em; }
-  .cell-v { font-family: var(--cond); font-size: 28px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
-  .cell-v small { font-size: 14px; color: var(--muted); font-weight: 500; }
-  .cell-n { font-size: 11px; color: var(--muted); line-height: 1.4; }
+  /* food */
+  .daynav { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+  .daynav button { border:1px solid var(--line-soft); background:rgba(255,255,255,0.06); border-radius:999px; width:38px; height:34px; font-size:16px; color:var(--text); }
+  .daynav b { font-size:14px; font-weight:600; }
+  .meal { display:flex; align-items:center; gap:12px; padding:11px 0; border-top:1px solid var(--line-soft); }
+  .meal:first-child { border-top:0; }
+  .chk { flex:0 0 26px; height:26px; border-radius:50%; border:1.5px solid rgba(255,255,255,0.22); background:transparent; display:grid; place-items:center; padding:0; }
+  .chk svg { width:15px; height:15px; stroke:var(--bg); stroke-width:3; fill:none; opacity:0; }
+  .meal.done .chk { background:var(--accent); border-color:var(--accent); } .meal.done .chk svg { opacity:1; }
+  .meal .mt { flex:1; min-width:0; } .meal .mn { font-size:14px; font-weight:600; } .meal .ms { font-size:12px; color:var(--muted); margin-top:1px; }
+  .meal:not(.done) .mn { color:rgba(238,240,236,0.85); }
+  .meal .mk { text-align:right; font-variant-numeric:tabular-nums; font-size:13px; font-weight:600; white-space:nowrap; }
+  .meal .mk small { display:block; font-size:11.5px; font-weight:500; color:var(--muted); }
+  .meal .x { border:0; background:none; color:var(--muted); font-size:20px; padding:0 2px; }
+  .totals { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .quick { display:flex; gap:6px; flex-wrap:wrap; margin-top:12px; }
+  .quick button { border:1px solid var(--line-soft); background:rgba(255,255,255,0.06); border-radius:999px; padding:6px 11px; font-size:12.5px; color:var(--text); }
 
-  .bar-track { height: 8px; background: var(--track); border-radius: 99px; overflow: hidden; }
-  .bar-fill  { height: 8px; background: var(--accent); border-radius: 99px; }
+  /* me */
+  .avatar { width:40px; height:40px; border-radius:50%; display:grid; place-items:center; font-weight:700; font-size:14px; color:var(--bg); background:var(--grad); }
+  .rows { margin-top:12px; border-top:1px solid var(--line-soft); }
+  .rows .row { padding:9px 0; border-bottom:1px solid var(--line-soft); font-size:13.5px; }
+  .rows .row:last-child { border-bottom:0; }
+  .conn { display:grid; grid-template-columns:14px 1fr auto; align-items:center; gap:8px; padding:10px 0; border-bottom:1px solid var(--line-soft); font-size:14px; }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--muted); }
+  .dot.ok { background:var(--accent); box-shadow:0 0 8px rgba(125,211,168,.6); } .dot.old { background:var(--clay); }
+  .card.list { padding:4px 16px; }
+  .li { display:flex; justify-content:space-between; align-items:center; width:100%; border:0; background:none; padding:14px 0; font-size:14.5px; border-bottom:1px solid var(--line-soft); text-align:left; color:var(--text); text-decoration:none; }
+  .li:last-child { border-bottom:0; }
+  .setup { border-color:rgba(255,138,101,.35); }
+  .sync-status { font-size:12px; color:var(--muted); } .sync-status.err { color:var(--clay); }
 
-  .listrow {
-    display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    padding: 10px 0; border-bottom: 1px solid var(--line-soft);
-  }
-  .listrow:last-child { border-bottom: 0; }
-  .listrow-t { font-family: var(--cond); font-size: 17px; letter-spacing: 0.01em; }
-  .listrow-s { font-size: 12px; color: var(--muted); }
-  .listrow-v { font-family: var(--cond); font-size: 21px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  /* sheet */
+  .scrim { position:fixed; inset:0; background:rgba(0,0,0,.5); opacity:0; pointer-events:none; transition:opacity .2s; z-index:20; }
+  .scrim.on { opacity:1; pointer-events:auto; }
+  .sheet { position:fixed; left:0; right:0; bottom:0; max-width:460px; margin:0 auto; background:#15181b; border-top:1px solid var(--line-soft); border-radius:26px 26px 0 0; padding:10px 16px calc(20px + env(safe-area-inset-bottom)); transform:translateY(105%); transition:transform .25s; z-index:21; max-height:88vh; overflow:auto; }
+  .sheet.on { transform:none; }
+  .grab { width:38px; height:4px; border-radius:2px; background:var(--line); margin:0 auto 12px; }
+  .sheet h2 { font-family:var(--cond); font-size:21px; margin:0 0 4px; }
+  label.f { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:12px 0 5px; }
+  input, textarea, select { width:100%; font:inherit; font-size:16px; padding:11px 12px; border:1px solid var(--line-soft); border-radius:14px; background:rgba(255,255,255,0.06); color:var(--text); }
+  textarea { min-height:64px; resize:vertical; }
+  .f2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  input[type=range] { padding:0; border:0; background:none; accent-color:var(--accent); }
+  .gap { height:14px; }
+  .btnrow { display:flex; gap:8px; } .btnrow .btn { flex:1; }
 
-  .chip {
-    display: inline-block; font-family: var(--cond); font-size: 11px; font-weight: 600;
-    letter-spacing: 0.06em; text-transform: uppercase; padding: 1px 6px;
-    border: 1px solid var(--line); border-radius: 99px; color: var(--muted);
-  }
-  .chip.auto   { border-color: var(--accent-line); color: var(--accent); }
-  .chip.manual { border-color: var(--line-bar); color: var(--paper); }
+  /* tab bar */
+  .tabbar { position:fixed; left:16px; right:16px; bottom:calc(14px + env(safe-area-inset-bottom)); max-width:380px; margin:0 auto; border:1px solid var(--line-soft); border-radius:999px; background:rgba(28,31,34,0.72); backdrop-filter:blur(24px) saturate(1.4); -webkit-backdrop-filter:blur(24px) saturate(1.4); box-shadow:0 10px 30px rgba(0,0,0,0.45); z-index:10; }
+  .tabbar nav { display:grid; grid-template-columns:repeat(4,1fr); padding:4px; }
+  .tabbar a { padding:8px 0 7px; border-radius:999px; display:flex; flex-direction:column; align-items:center; gap:3px; font-size:11px; font-weight:500; color:var(--muted); text-decoration:none; }
+  .tabbar svg { width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .tabbar a.on { color:var(--accent); background:rgba(125,211,168,0.12); }
+  .toast { position:fixed; left:50%; bottom:calc(96px + env(safe-area-inset-bottom)); transform:translateX(-50%); background:rgba(238,240,236,0.95); color:var(--bg); font-size:13px; padding:9px 14px; border-radius:999px; opacity:0; transition:opacity .2s; pointer-events:none; z-index:30; white-space:nowrap; }
+  .toast.on { opacity:1; pointer-events:auto; }
+  .toast button { border:0; background:none; color:#2f6b4f; font-weight:700; margin-left:8px; padding:0; }
 
-  .empty-note { font-size: 13px; color: var(--muted); padding: 12px 0; line-height: 1.5; }
-  .conn { font-family: var(--cond); font-size: 13px; color: var(--muted); }
-  .conn.on { color: var(--accent); }
-
-  /* ── buttons ── */
-  button {
-    cursor: pointer; font-family: var(--cond); font-size: 15px; font-weight: 600;
-    letter-spacing: 0.06em; border-radius: 12px; padding: 12px 16px;
-  }
-  .btn-solid { background: var(--accent); color: var(--ink); border: 1px solid var(--accent); width: 100%; }
-  .btn-solid:active { background: var(--accent-hover); border-color: var(--accent-hover); }
-  .btn-ghost { background: var(--surface); color: var(--paper); border: 1px solid var(--line); }
-  .btn-ghost:active { border-color: var(--accent); color: var(--accent); }
-  .btn-quiet { background: transparent; color: var(--muted); border: 1px solid var(--line); font-size: 12.5px; padding: 9px 12px; }
-  .btn-danger { background: transparent; color: var(--clay); border: 1px solid rgba(181,83,42,0.4); }
-  .btn-x { background: transparent; border: 0; color: var(--muted); font-size: 15px; padding: 2px 6px; letter-spacing: 0; }
-  .btn-x:active { color: var(--accent); }
-  button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-  /* ── fields ── */
-  .field label {
-    display: block; font-family: var(--cond); font-size: 12px; font-weight: 500;
-    letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 5px;
-  }
-  .field input {
-    width: 100%; background: transparent; border: 1px solid var(--line); border-radius: 12px;
-    color: var(--paper); font-family: var(--body);
-    font-size: 16px; /* 16px prevents iOS Safari auto-zoom on focus */
-    padding: 10px 12px;
-  }
-  .field input:focus { border-color: var(--accent); outline: none; }
-  .field input::placeholder { color: rgba(92,102,92,0.7); }
-
-  /* ── app shell ── */
-  .view { display: none; padding: 16px 22px calc(var(--tabbar) + env(safe-area-inset-bottom) + 28px); }
-  .view.on { display: block; }
-
-  .screen-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 16px; }
-  .screen-head .when { white-space: nowrap; font-family: var(--cond); font-size: 13px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
-
-  .stack { display: flex; flex-direction: column; gap: 18px; }
-  .stack-tight { display: flex; flex-direction: column; gap: 9px; }
-  .row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-
-  .tabbar {
-    position: fixed; left: 0; right: 0; bottom: 0;
-    display: grid; grid-template-columns: repeat(5, 1fr);
-    border-top: 1px solid var(--line); background: rgba(244,243,236,0.94);
-    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-    padding: 0 8px env(safe-area-inset-bottom); z-index: 50;
-  }
-  .tabbar a {
-    font-family: var(--body); font-size: 11px; font-weight: 500; letter-spacing: 0.01em;
-    color: var(--muted); text-decoration: none; text-align: center;
-    padding: 9px 0 10px; line-height: 1;
-    display: flex; flex-direction: column; align-items: center; gap: 4px;
-  }
-  .tabbar svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .tabbar a.on { color: var(--accent); }
-
-  /* ── today ── */
-  .hero-v { font-family: var(--cond); font-size: 52px; font-weight: 600; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
-  .focus-title { font-family: var(--cond); font-size: 34px; font-weight: 600; line-height: 1.05; color: var(--accent); }
-  .quote-wrap { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 20px 0; display: flex; flex-direction: column; gap: 10px; }
-  .quote-text { font-size: 21px; line-height: 1.32; color: var(--paper); }
-  .quote-by { font-family: var(--cond); font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
-
-  .wo { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; background: var(--surface); }
-  .wo:last-child { margin-bottom: 0; }
-  .wo-name {
-    width: 100%; background: transparent; border: 0; border-bottom: 1px solid transparent;
-    padding: 0 0 6px; color: var(--paper);
-    font-family: var(--cond); font-size: 17px; font-weight: 600; letter-spacing: 0.01em;
-  }
-  .wo-name::placeholder { color: var(--muted); font-weight: 500; }
-  .wo-name:focus { outline: none; border-bottom-color: var(--accent); }
-  .wo-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 8px; }
-  .wo-lab { font-family: var(--cond); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-  .wo-v { font-family: var(--cond); font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 1px; }
-  .wo-v small { font-size: 11px; color: var(--muted); font-weight: 500; }
-
-  /* ── train ── */
-  .seg { display:flex; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
-  .seg button { flex:1; border:0; border-radius:0; background:transparent; color:var(--muted); font-size:12.5px; padding:9px 2px; letter-spacing:0; }
-  .seg button.on { background:var(--accent); color:var(--ink); font-weight:600; }
-  .btn-dashed {
-    width:100%; background:transparent; border:1px dashed rgba(27,35,29,0.22);
-    color:var(--muted); border-radius:12px; font-size:13px; padding:11px 0;
-  }
-  .btn-dashed:active { border-color:var(--accent); color:var(--accent); }
-  .note-sm { font-size:12px; color:var(--muted); line-height:1.5; }
-  .round-row { gap:8px; }
-  .round-name {
-    flex:1; min-width:0; background:transparent; border:0; border-bottom:1px solid transparent;
-    color:var(--paper); font-family:var(--cond); font-size:16px; padding:2px 0;
-  }
-  .round-name:focus { outline:none; border-bottom-color:var(--accent); }
-  .round-secs {
-    width:64px; background:transparent; border:1px solid var(--line); border-radius:12px;
-    color:var(--paper); font-family:var(--cond); font-size:16px; padding:5px 7px;
-    text-align:right; font-variant-numeric:tabular-nums;
-  }
-  .round-secs:focus { border-color:var(--accent); outline:none; }
-  .run-count {
-    font-family:var(--cond); font-size:92px; font-weight:600; line-height:0.95;
-    color:var(--accent); font-variant-numeric:tabular-nums;
-  }
-  .run-count.rest { color:var(--paper); }
-  [data-tpl] { cursor:pointer; }
-
-  /* ── fuel ── */
-  .meal-group { border-bottom:1px solid var(--line-soft); }
-  .meal-group:last-child { border-bottom:0; }
-  .btn-round {
-    width:30px; height:30px; padding:0; flex:0 0 auto; border-radius:99px;
-    background:transparent; border:1px solid var(--line); color:var(--muted);
-    font-size:13px; line-height:1; letter-spacing:0;
-  }
-  .btn-round:active, .btn-round.on { border-color:var(--accent); color:var(--accent); }
-  .food-row { cursor:pointer; }
-  .sel {
-    width:100%; background:transparent; border:1px solid var(--line); border-radius:12px;
-    color:var(--paper); font-family:var(--body); font-size:16px; padding:10px 12px;
-  }
-  .sel:focus { border-color:var(--accent); outline:none; }
-  .step-row { display:flex; gap:10px; padding:8px 0; border-bottom:1px solid var(--line-soft); font-size:13.5px; line-height:1.55; }
-  .step-row:last-child { border-bottom:0; }
-  .step-n { font-family:var(--cond); font-size:13px; color:var(--accent); flex:0 0 auto; width:16px; }
-  .sheet-backdrop { position:absolute; inset:0; background:rgba(27,35,29,0.40); }
-  #addSheet, #recipeSheet, #campSheet, #pickSheet, #articleSheet { position:fixed; inset:0; z-index:100; display:flex; align-items:flex-end; }
-
-  /* ── content: filter chips, tips, news ── */
-  .chips { display:flex; flex-wrap:wrap; gap:6px; }
-  .chip-f {
-    font-family:var(--cond); font-size:13px; letter-spacing:0.06em; min-height:34px;
-    border:1px solid var(--line); border-radius:99px; background:var(--surface);
-    color:var(--muted); padding:5px 13px;
-  }
-  .chip-f.on { border-color:var(--accent); background:var(--accent); color:var(--ink); font-weight:600; }
-  .tip { border-bottom:1px solid var(--line-soft); }
-  .tip:last-child { border-bottom:0; }
-  .tip summary {
-    list-style:none; cursor:pointer; display:flex; justify-content:space-between; align-items:baseline;
-    gap:12px; padding:11px 0; min-height:44px;
-  }
-  .tip summary::-webkit-details-marker { display:none; }
-  .tip summary .listrow-s { flex:0 0 auto; }
-  .tip[open] summary .listrow-t { color:var(--accent); }
-  .tip-body { font-size:14px; line-height:1.5; color:var(--paper); padding:0 0 12px; }
-  .tip-title { font-family:var(--cond); font-size:21px; font-weight:600; line-height:1.15; margin:5px 0 6px; }
-  #t_tip_more { min-height:40px; }
-  .tip-body a, .article-link-note a { color:var(--muted); }
-  .story { cursor:pointer; }
-  .story-title { font-family:var(--cond); font-size:22px; font-weight:600; line-height:1.12; margin:6px 0; }
-  .story-sum { font-size:13.5px; line-height:1.5; color:var(--paper); margin-bottom:8px; }
-  .article-title { font-family:var(--cond); font-size:26px; font-weight:600; line-height:1.1; margin:0; }
-  .article-body { font-size:15.5px; line-height:1.5; margin:4px 0; }
-  a.btn-solid { display:block; text-align:center; text-decoration:none; font-family:var(--cond);
-    font-size:15px; font-weight:600; letter-spacing:0.06em; padding:12px 0; border-radius:12px; }
-  /* tapconfirm.js: a button waiting for its second tap */
-  .armed { border-color:var(--accent) !important; color:var(--accent) !important; }
-  #toast {
-    position:fixed; left:50%; transform:translateX(-50%);
-    bottom:calc(var(--tabbar) + env(safe-area-inset-bottom) + 14px);
-    z-index:120; display:flex; align-items:center; gap:12px;
-    background:var(--paper); color:var(--ink); border:1px solid var(--line); border-radius:12px;
-    padding:10px 14px; max-width:min(92vw, 400px);
-    font-size:13px;
-  }
-  #toast button {
-    background:transparent; border:0; padding:0; color:#9fd8b8;
-    font-family:var(--cond); font-size:13px; letter-spacing:0.04em; text-transform:uppercase;
-  }
-
-  /* ── tables ── */
-  .tbl-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-family: var(--cond); }
-  th {
-    font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
-    color: var(--muted); text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); white-space: nowrap;
-  }
-  td { font-size: 17px; padding: 10px 8px; border-bottom: 1px solid var(--line-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  td.note-cell { font-family: var(--body); font-size: 13px; color: var(--muted); white-space: normal; min-width: 90px; }
-
-  .chart-box { position: relative; height: 230px; }
-
-  /* ── entry sheet ── */
-  #entrySheet { position: fixed; inset: 0; z-index: 100; display: flex; align-items: flex-end; }
-  #entryBackdrop { position: absolute; inset: 0; background: rgba(27,35,29,0.40); }
-  .sheet {
-    position: relative; width: 100%; max-height: 92vh; overflow-y: auto;
-    background: var(--ink); border-top: 1px solid var(--line);
-    border-radius: 20px 20px 0 0; padding: 16px 22px calc(env(safe-area-inset-bottom) + 24px);
-  }
-  .wi-row { display: flex; align-items: center; gap: 10px; margin: 6px 0 4px; }
-  .wi-mid { flex: 1; display: flex; align-items: baseline; justify-content: center; gap: 6px; min-width: 0; }
-  .wi-input {
-    width: 100%; max-width: 132px; min-width: 0; background: transparent; border: 0; padding: 0;
-    color: var(--paper); text-align: center;
-    font-family: var(--cond); font-size: 52px; font-weight: 600; line-height: 1.05; font-variant-numeric: tabular-nums;
-  }
-  .wi-input:focus { outline: none; }
-  .wi-input::placeholder { color: var(--muted); }
-  .wi-mid small { font-family: var(--cond); font-size: 15px; font-weight: 500; color: var(--muted); }
-  .step {
-    flex: 0 0 auto; width: 52px; height: 52px; padding: 0; border-radius: 12px;
-    background: var(--surface); border: 1px solid var(--line); color: var(--paper); font-size: 22px; line-height: 1;
-  }
-  .step:active { border-color: var(--accent); color: var(--accent); }
-  .big-input {
-    width: 100%; background: transparent; border: 1px solid var(--line); border-radius: 12px;
-    color: var(--paper); padding: 8px 12px;
-    font-family: var(--cond); font-size: 34px; font-weight: 600; font-variant-numeric: tabular-nums;
-  }
-  .big-input:focus { border-color: var(--accent); outline: none; }
-  .wi-input::-webkit-outer-spin-button, .wi-input::-webkit-inner-spin-button,
-  .big-input::-webkit-outer-spin-button, .big-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-  .wi-input, .big-input { -moz-appearance: textfield; appearance: textfield; }
-
-  .quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }
-  .quick button { padding: 10px 0; font-size: 13px; background: var(--surface); border: 1px solid var(--line); color: var(--paper); }
-  .quick button.on { background: var(--accent); border-color: var(--accent); color: var(--ink); }
-
-  .train-box { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
-  .train-v { font-family: var(--cond); font-size: 34px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; line-height: 1; }
-  .train-v.manual { color: var(--paper); }
-  .train-src { font-size: 12px; color: var(--muted); text-align: right; }
-  .train-edit { display: flex; gap: 8px; margin-top: 8px; }
-  .train-edit input { flex: 1; min-width: 0; background: transparent; border: 1px solid var(--line); border-radius: 12px; color: var(--paper); font-family: var(--body); font-size: 16px; padding: 10px 12px; }
-  .train-edit input:focus { border-color: var(--accent); outline: none; }
-  .train-acts { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-  .net-v { font-family: var(--cond); font-size: 34px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; line-height: 1; }
-
-  /* ── redesign: Today ── */
-  .h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.01em; }
-  .stack-mid { display: flex; flex-direction: column; gap: 12px; }
-  .pill-fight { border: 1px solid var(--clay); color: var(--clay); background: transparent;
-    font-family: var(--body); font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; padding: 7px 12px; }
-  .hero-card { position: relative; display: flex; align-items: center; gap: 16px; width: 100%;
-    text-align: left; color: var(--paper); font-family: var(--body); font-weight: 400; letter-spacing: 0; padding: 16px; }
-  .ring { width: 96px; height: 96px; flex: 0 0 auto; transform: rotate(-90deg); }
-  .ring circle { fill: none; stroke-width: 9; }
-  .ring-track { stroke: var(--track); }
-  .ring-fill { stroke: var(--accent); stroke-linecap: round; transition: stroke-dasharray .4s; }
-  .ring-mid { position: absolute; left: 16px; top: 50%; width: 96px; transform: translateY(-50%);
-    display: flex; flex-direction: column; align-items: center; pointer-events: none; }
-  .ring-v { font-family: var(--cond); font-size: 21px; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
-  .ring-u { font-size: 10px; color: var(--muted); }
-  .hero-txt { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-  .hero-title { font-family: var(--cond); font-size: 21px; font-weight: 700; line-height: 1.15; }
-  .hero-sub { font-size: 13px; color: var(--muted); line-height: 1.4; }
-  .hero-sub:empty { display: none; }
-  .qa { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; }
-  .qa button { min-height: 70px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-    background: var(--surface); border: 1px solid var(--line); border-radius: 14px; color: var(--paper);
-    font-family: var(--body); font-size: 12px; font-weight: 500; letter-spacing: 0; padding: 8px 2px; box-shadow: var(--shadow); }
-  .qa button:first-child { color: var(--accent); }
-  .qa button:active { border-color: var(--accent); }
-  .qa svg, .ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .card-title { font-family: var(--cond); font-size: 19px; font-weight: 700; line-height: 1.2; }
-  .mini-rule { height: 1px; background: var(--line-soft); }
-  .focus-sm { font-family: var(--cond); font-size: 17px; font-weight: 600; color: var(--accent); line-height: 1.25; margin-top: 2px; }
-  .duo { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
-  .card.mini { display: flex; flex-direction: column; align-items: stretch; gap: 5px; text-align: left; width: 100%;
-    color: var(--paper); font-family: var(--body); font-weight: 400; letter-spacing: 0; padding: 12px 14px; }
-  .mini-v { font-family: var(--cond); font-size: 24px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
-  .mini-v small { font-family: var(--body); font-size: 12px; font-weight: 400; color: var(--muted); }
-  .bar-track > .bar-fill { display: block; }
-  .mini .bar-track { display: block; height: 6px; }
-  .mini .bar-fill { height: 6px; }
-
-  /* ── redesign: Train ── */
-  .seg-sm button { padding: 7px 0; }
-  .combo { margin-top: 10px; padding: 10px 8px; border-radius: 12px; background: var(--card); border: 1px solid var(--accent-line); }
-  .combo-v { font-family: var(--cond); font-size: 34px; font-weight: 800; color: var(--clay); line-height: 1.1; }
-
-  /* ── redesign: Fight ── */
-  .setup-note { border-color: rgba(181,83,42,0.4); background: #fbf1ea; }
-  .fight-hero .hero-v { font-size: 44px; }
-  .field textarea { width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-    color: var(--paper); font-family: var(--body); font-size: 16px; padding: 10px 12px; resize: vertical; }
-  .field textarea:focus { border-color: var(--accent); outline: none; }
-  .range { width: 100%; accent-color: var(--accent); height: 32px; }
-  .log-item { padding: 12px 0; border-bottom: 1px solid var(--line-soft); }
-  .log-item:last-child { border-bottom: 0; }
-  .log-line { font-size: 14px; line-height: 1.45; margin-top: 6px; }
-  .log-k { display: inline-block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
-    padding: 1px 7px; border-radius: 99px; margin-right: 6px; vertical-align: 1px; }
-  .log-k.good { background: var(--accent-surface); color: var(--accent); }
-  .log-k.fix { background: #fbeee6; color: var(--clay); }
-  .log-acts { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
-  .log-btn { padding: 6px 10px; font-size: 12px; text-decoration: none; display: inline-block; min-height: 32px; }
-  .feel-badge { flex: 0 0 auto; font-family: var(--cond); font-size: 22px; font-weight: 800; color: var(--accent); }
-  .feel-badge small { font-size: 12px; color: var(--muted); font-weight: 500; }
-  .skill { padding: 12px 0; border-bottom: 1px solid var(--line-soft); }
-  .skill:last-child { border-bottom: 0; }
-  .dots { display: flex; gap: 6px; }
-  .dot { width: 34px; height: 34px; padding: 0; border-radius: 99px; background: var(--track); border: 1px solid var(--line); }
-  .dot.on { background: var(--accent); border-color: var(--accent); }
-  .trend { font-size: 11px; vertical-align: 2px; }
-  .trend.up { color: var(--accent); } .trend.down { color: var(--clay); }
-  .spark { display: flex; align-items: flex-end; gap: 2px; height: 26px; flex: 0 0 auto; }
-  .spark i { display: block; width: 5px; background: var(--accent-line); border-radius: 2px; }
-  .spark i:last-child { background: var(--accent); }
-
-  /* ── redesign: Me ── */
-  .me-seg { margin-bottom: 14px; }
-  .me-seg a { flex: 1; text-align: center; text-decoration: none; color: var(--muted); font-family: var(--cond);
-    font-size: 13px; font-weight: 600; padding: 9px 0; }
-  .me-seg a.on { background: var(--accent); color: var(--ink); }
-  .rec-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
-  .rec-grid > div { display: flex; flex-direction: column; gap: 2px; }
-  .rec-v { font-family: var(--cond); font-size: 24px; font-weight: 700; color: var(--paper); font-variant-numeric: tabular-nums; line-height: 1.15; white-space: nowrap; }
-  .rec-v small { font-size: 12px; font-weight: 500; color: var(--muted); font-family: var(--body); margin-left: 2px; }
-  .rec-call { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--accent-surface); color: var(--accent); white-space: nowrap; }
-  .rec-call.push { background: var(--accent); color: var(--ink); }
-  .rec-call.easy { background: #fbeee6; color: var(--clay); }
-  .delta { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .key-line { display: inline-block; width: 14px; height: 3px; border-radius: 2px; background: var(--accent); vertical-align: 3px; }
-  .key-dot { display: inline-block; width: 6px; height: 6px; border-radius: 99px; background: var(--muted); vertical-align: 1px; }
-
-  /* ── login ── */
-  .login-wrap { min-height: 86vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
-  .login-card { width: 100%; max-width: 330px; }
-  .login-mark { font-family: var(--cond); font-size: 62px; font-weight: 600; line-height: 0.86; text-transform: uppercase; margin: 0 0 4px; }
-  .login-sub { font-family: var(--cond); font-size: 15px; font-weight: 500; letter-spacing: 0.42em; text-transform: uppercase; color: var(--muted); margin-bottom: 26px; }
-  .login-error { color: var(--accent); font-size: 13px; min-height: 18px; margin: 8px 0 4px; }
-
-  .sync-status { font-family: var(--cond); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-  .sync-status.err { color: var(--accent); }
-
-  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+  /* login */
+  .login { min-height:90vh; display:flex; align-items:center; justify-content:center; padding:24px; }
+  .login form { width:100%; max-width:330px; }
+  .login h1 { font-size:44px; line-height:1; margin-bottom:6px; }
+  .login .err { color:var(--clay); font-size:13px; min-height:18px; margin-top:8px; }
 </style>
 </head>
 <body>
-
-  <div id="loginScreen" class="login-wrap">
-    <div class="login-card">
-      <h1 class="login-mark">Fight<br>Camp</h1>
-      <div class="login-sub">Tracker</div>
-      <form id="loginForm" class="stack-tight">
-        <div class="field"><label for="l_email">Email</label><input type="email" id="l_email" autocomplete="username" required></div>
-        <div class="field"><label for="l_password">Password</label><input type="password" id="l_password" autocomplete="current-password" required></div>
-        <div class="login-error" id="loginError"></div>
-        <button type="submit" class="btn-solid">Log in</button>
-      </form>
-    </div>
+  <div id="loginScreen" class="login" style="display:none;">
+    <form id="loginForm">
+      <h1>Fight<br>Camp</h1>
+      <div class="sub">Sign in to your tracker</div>
+      <label class="f" for="l_email">Email</label><input type="email" id="l_email" autocomplete="username" required>
+      <label class="f" for="l_password">Password</label><input type="password" id="l_password" autocomplete="current-password" required>
+      <div class="err" id="loginError"></div>
+      <button type="submit" class="btn">Sign in</button>
+    </form>
   </div>
 
   <div id="appRoot" style="display:none;">
-
-    <!-- ══════════ TODAY ══════════ -->
-    <section class="view" id="view-today">
-      <div class="screen-head" style="align-items:flex-end;">
-        <div>
-          <div class="when" id="t_when">—</div>
-          <h2 class="h2 h1" id="t_title">Today</h2>
-        </div>
-        <button class="pill pill-fight" id="t_fightchip" type="button">Fight night</button>
-      </div>
-
-      <div class="stack-mid">
-        <!-- weight / camp hero -->
-        <button type="button" class="card hero-card" id="t_hero" aria-label="Log today's weigh-in">
-          <svg class="ring" viewBox="0 0 92 92" aria-hidden="true">
-            <circle cx="46" cy="46" r="38" class="ring-track"/>
-            <circle cx="46" cy="46" r="38" class="ring-fill" id="t_ring" stroke-dasharray="0 239"/>
-          </svg>
-          <div class="ring-mid"><span class="ring-v" id="t_ring_v">—</span><span class="ring-u" id="t_ring_u">lb</span></div>
-          <div class="hero-txt">
-            <div class="lab" id="t_hero_lab">—</div>
-            <div class="hero-title" id="t_hero_title">—</div>
-            <div class="hero-sub" id="t_hero_sub">—</div>
-            <div class="hero-sub" id="t_hero_net"></div>
-          </div>
-        </button>
-
-        <!-- quick actions -->
-        <div class="qa">
-          <button type="button" id="qa_weigh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16V8a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4z"/><path d="M12 8l2 3"/></svg>Weigh in</button>
-          <button type="button" id="qa_food"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8M15 3c2 0 3 3 3 6s-1 4-3 4v8"/></svg>Log food</button>
-          <button type="button" id="qa_rounds"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>Rounds</button>
-          <button type="button" id="qa_spar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a5 5 0 0 1 10 0v4h2a2 2 0 0 1 0 4H8a2 2 0 0 1-2-2z"/><path d="M8 20h8"/></svg>Sparring</button>
-        </div>
-
-        <!-- last night's Oura numbers and a fixed-rule training hint -->
-        <div class="card stack-tight" id="t_rec_card" hidden>
-          <div class="row-between">
-            <span class="lab" id="t_rec_lab">Recovery</span>
-            <span class="rec-call" id="t_rec_call">—</span>
-          </div>
-          <div class="rec-grid">
-            <div><span class="lab">Readiness</span><span class="rec-v" id="t_rec_ready">—</span></div>
-            <div><span class="lab">Sleep</span><span class="rec-v" id="t_rec_sleep">—</span></div>
-            <div><span class="lab">HRV</span><span class="rec-v" id="t_rec_hrv">—</span></div>
-          </div>
-          <div class="note-sm" id="t_rec_why">—</div>
-        </div>
-
-        <!-- next class + this week's focus + last coach note -->
-        <div class="card stack-tight">
-          <div class="row-between">
-            <span class="lab" id="t_next_lab">Next up</span>
-            <span id="t_next_right"></span>
-          </div>
-          <div>
-            <div class="card-title" id="t_next_title">—</div>
-            <div class="listrow-s" id="t_next_meta">—</div>
-          </div>
-          <div class="mini-rule"></div>
-          <div>
-            <div class="lab" id="t_focus_eyebrow">Weekly focus</div>
-            <div class="focus-sm" id="t_focus_title">—</div>
-            <div class="note-sm" id="t_focus_body">—</div>
-          </div>
-          <div id="t_coach_block" hidden>
-            <div class="mini-rule" style="margin-bottom:9px;"></div>
-            <div class="lab">Last coach note</div>
-            <div class="note-sm" style="color:var(--paper);" id="t_coach">—</div>
-          </div>
-        </div>
-
-        <!-- fuel + fight at a glance -->
-        <div class="duo">
-          <button type="button" class="card mini" id="t_fuel_card">
-            <span class="lab">Calories</span>
-            <span class="mini-v"><span id="t_kcal">—</span><small id="t_kcal_t"></small></span>
-            <span class="bar-track"><span class="bar-fill" id="t_kcal_bar" style="width:0%"></span></span>
-            <span class="cell-n" id="t_protein">—</span>
-          </button>
-          <button type="button" class="card mini" id="t_fight_card">
-            <span class="lab">Sparring</span>
-            <span class="mini-v"><span id="t_spars">—</span><small id="t_spars_u"></small></span>
-            <span class="cell-n" id="t_spars_n">—</span>
-          </button>
-        </div>
-
-        <!-- tip of the day: drawn from the week's focus category -->
-        <div id="t_tip_block" class="card" hidden>
-          <div class="lab" id="t_tip_lab">Tip of the day</div>
-          <div class="tip-title" id="t_tip_title">—</div>
-          <div class="tip-body" id="t_tip_body">—</div>
-          <div class="row-between">
-            <button type="button" class="btn-quiet" id="t_tip_more">More tips ›</button>
-            <a class="listrow-s" id="t_tip_src" href="#" target="_blank" rel="noopener" hidden style="color:var(--muted);">Source ↗</a>
-          </div>
-        </div>
-
-        <!-- training breakdown -->
-        <div class="stack-tight">
-          <div class="row-between">
-            <span class="lab">Training today</span>
-            <span class="lab" id="w_total">— —</span>
-          </div>
-          <div id="w_list"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ══════════ TRAIN ══════════ -->
-    <section class="view" id="view-train">
-      <div class="screen-head">
-        <h2 class="h2">Train</h2>
-        <span class="when" id="tr_count">— —</span>
-      </div>
-
-      <div class="stack">
-        <div class="seg" id="tr_seg">
-          <button type="button" data-pane="templates" class="on">Workouts</button>
-          <button type="button" data-pane="classes">Classes</button>
-          <button type="button" data-pane="history">History</button>
-        </div>
-
-        <!-- templates -->
-        <div id="tr_templates" class="stack-tight">
-          <div class="card stack-tight">
-            <div class="row-between"><span class="lab">Combo calls in work rounds</span>
-              <button type="button" class="pill pill-line" id="cb_speak" aria-pressed="false">Spoken: off</button></div>
-            <div class="seg seg-sm" id="cb_level">
-              <button type="button" data-level="off">Off</button>
-              <button type="button" data-level="basic">Basic</button>
-              <button type="button" data-level="advanced">Advanced</button>
-            </div>
-            <div class="note-sm">The timer shows a combination every few seconds (1 jab, 2 cross, 3 lead hook, 4 rear hook, 5 lead uppercut, 6 rear uppercut). Turn on Spoken to hear it.</div>
-          </div>
-          <span class="lab" style="margin-top:6px;">My workouts</span>
-          <div id="tpl_list"></div>
-          <button class="btn-dashed" id="tpl_new" type="button">+ New workout</button>
-        </div>
-
-        <!-- builder -->
-        <div id="tr_builder" class="stack-tight" hidden>
-          <div class="row-between">
-            <span class="lab">Builder</span>
-            <span class="lab"><span id="b_rounds_n">0</span> rounds · <span id="b_total">0 min</span></span>
-          </div>
-          <div class="field"><label for="b_name">Template name</label><input type="text" id="b_name" placeholder="e.g. Mitts · 8 rounds"></div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <div class="field"><label for="b_work">Work (seconds)</label><input type="number" id="b_work" inputmode="numeric" min="5" step="5"></div>
-            <div class="field"><label for="b_rest">Rest (seconds)</label><input type="number" id="b_rest" inputmode="numeric" min="0" step="5"></div>
-          </div>
-          <span class="lab">Rounds</span>
-          <div id="b_list"></div>
-          <button class="btn-dashed" id="b_add" type="button">+ Add round</button>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn-ghost" id="b_save" type="button">Save template</button>
-            <button class="btn-quiet" id="b_discard" type="button">Discard</button>
-            <button class="btn-quiet" id="b_delete" type="button" hidden>Remove</button>
-          </div>
-          <button class="btn-solid" id="b_start" type="button">Start session</button>
-          <div class="note-sm">Rest is inserted between work rounds automatically, so the list above stays about the work.</div>
-        </div>
-
-        <!-- runner -->
-        <div id="tr_runner" hidden>
-          <div id="run_idle" class="card">
-            <div class="lab">No session running</div>
-            <div class="empty-note">Open a template and press Start session.</div>
-          </div>
-
-          <div id="run_live" class="stack-tight" hidden>
-            <div class="row-between">
-              <span class="lab" id="run_title">—</span>
-              <span class="lab" id="run_round">—</span>
-            </div>
-
-            <div class="card-accent" style="text-align:center;">
-              <span class="tick-l"></span><span class="tick-r"></span>
-              <div class="lab" id="run_phase">—</div>
-              <div class="run-count" id="run_count">0:00</div>
-              <div class="combo" id="run_combo" hidden><span class="lab">Throw</span><div class="combo-v" id="run_combo_v">—</div></div>
-              <div class="bar-track" style="margin-top:10px;"><div class="bar-fill" id="run_bar" style="width:0%"></div></div>
-            </div>
-
-            <div id="run_warn" class="card" hidden style="border-color:var(--accent-line); background:var(--accent-surface);">
-              <div class="lab" style="color:var(--accent); margin-bottom:4px;">Cues may not sound</div>
-              <div class="note-sm" id="run_warn_body">—</div>
-            </div>
-
-            <div class="grid2">
-              <div><div class="lab">Elapsed</div><div class="cell-v" id="run_elapsed">0:00</div></div>
-              <div><div class="lab">Remaining</div><div class="cell-v" id="run_left">0:00</div></div>
-            </div>
-
-            <div style="display:flex; gap:8px;">
-              <button class="btn-ghost" id="run_pause" type="button" style="flex:1;">Pause</button>
-              <button class="btn-ghost" id="run_skip" type="button" style="flex:1;">Skip round</button>
-            </div>
-            <button class="btn-quiet" id="run_end" type="button">End early</button>
-
-            <span class="lab">Queue</span>
-            <div id="run_queue"></div>
-          </div>
-        </div>
-
-        <!-- history -->
-        <div id="tr_history" class="stack-tight" hidden>
-          <span class="lab">Template sessions</span>
-          <div id="h_sessions"></div>
-          <span class="lab" style="margin-top:6px;">Myzone sessions</span>
-          <div id="h_myzone"></div>
-        </div>
-
-        <!-- classes: read-only, from Archetype's confirmation emails. No Book button — cut. -->
-        <div id="tr_classes" class="stack-tight" hidden>
-          <div class="row-between">
-            <span class="lab">Booked</span>
-            <span class="lab" id="cl_count">— —</span>
-          </div>
-          <div id="cl_upcoming"></div>
-          <span class="lab" style="margin-top:6px;">Past classes</span>
-          <div id="cl_recent"></div>
-          <a class="btn-ghost" id="cl_schedule" href="#" target="_blank" rel="noopener"
-             style="display:block; text-align:center; text-decoration:none;">Open the gym schedule ↗</a>
-          <div class="note-sm">Read from Archetype's confirmation emails. Book and cancel in the gym's app.</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ══════════ FIGHT ══════════ -->
-    <section class="view" id="view-fight">
-      <div class="screen-head">
-        <h2 class="h2">Fight</h2>
-        <span class="when" id="fi_when">—</span>
-      </div>
-
-      <div class="stack-mid">
-        <div class="card setup-note" id="fi_setup" hidden>
-          <div class="lab" style="color:var(--clay);">One-time setup needed</div>
-          <div class="note-sm" style="color:var(--paper);">The Fight tab needs its database tables. Paste <b>supabase-phase7.sql</b> into the Supabase SQL editor and press Run. Until then, logs and ratings can't be saved.</div>
-        </div>
-
-        <!-- the fight -->
-        <div class="card-accent fight-hero">
-          <div class="row-between" style="align-items:flex-start;">
-            <div style="min-width:0;">
-              <div class="lab">Fight night</div>
-              <div class="card-title" id="fi_name">—</div>
-              <div class="note-sm" id="fi_meta">—</div>
-            </div>
-            <div style="text-align:right; flex:0 0 auto;">
-              <div class="hero-v" id="fi_days">—</div>
-              <div class="cell-n" id="fi_days_lab"></div>
-            </div>
-          </div>
-          <button type="button" class="btn-quiet" id="fi_edit" style="margin-top:10px;">Edit fight details</button>
-          <div id="fi_form" class="stack-tight" hidden style="margin-top:10px;">
-            <div class="field"><label for="fi_f_name">Event</label><input type="text" id="fi_f_name" placeholder="White Collar Fight Night"></div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-              <div class="field"><label for="fi_f_date">Date</label><input type="date" id="fi_f_date"></div>
-              <div class="field"><label for="fi_f_weight">Fight weight (lb)</label><input type="number" id="fi_f_weight" inputmode="decimal" step="0.5"></div>
-            </div>
-            <div style="display:flex; gap:8px;">
-              <button type="button" class="btn-solid" id="fi_f_save" style="flex:1;">Save</button>
-              <button type="button" class="btn-quiet" id="fi_f_cancel">Cancel</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid2" id="fi_grid"></div>
-
-        <div class="seg" id="fi_seg">
-          <button type="button" data-pane="log" class="on">Log</button>
-          <button type="button" data-pane="skills">Skills</button>
-          <button type="button" data-pane="drills">Drills</button>
-          <button type="button" data-pane="tips">Tips</button>
-        </div>
-
-        <!-- log: sparring + coach notes -->
-        <div id="fi_log" class="stack-tight">
-          <div id="fi_addrow" style="display:flex; gap:8px;">
-            <button type="button" class="btn-solid" id="fi_add_spar" style="flex:1;">+ Sparring</button>
-            <button type="button" class="btn-ghost" id="fi_add_coach" style="flex:1;">+ Coach note</button>
-          </div>
-          <div id="lf_wrap" class="card stack-tight" hidden>
-            <div class="card-title" id="lf_title">New sparring session</div>
-            <div class="field"><label for="lf_date">Date</label><input type="date" id="lf_date"></div>
-            <div id="lf_spar_only" class="stack-tight">
-              <div style="display:grid; grid-template-columns:1fr 2fr; gap:8px;">
-                <div class="field"><label for="lf_rounds">Rounds</label><input type="number" id="lf_rounds" inputmode="numeric" min="0" max="50"></div>
-                <div class="field"><label for="lf_partner">Partner (optional)</label><input type="text" id="lf_partner" autocomplete="off"></div>
-              </div>
-              <div class="field">
-                <label for="lf_feel">How it felt: <span id="lf_feel_v">6</span> / 10</label>
-                <input type="range" id="lf_feel" min="1" max="10" step="1" value="6" class="range">
-                <div class="row-between cell-n"><span>Rough</span><span>Best yet</span></div>
-              </div>
-            </div>
-            <div id="lf_coach_only" class="field" hidden><label for="lf_class">Class or coach (optional)</label><input type="text" id="lf_class" placeholder="e.g. Boxing Ring Class, Coach Jeremy" autocomplete="off"></div>
-            <div class="field"><label for="lf_worked" id="lf_worked_lab">What worked</label><textarea id="lf_worked" rows="2"></textarea></div>
-            <div class="field"><label for="lf_fix" id="lf_fix_lab">What to fix</label><textarea id="lf_fix" rows="2"></textarea></div>
-            <div class="field"><label for="lf_video">Video link (optional)</label><input type="url" id="lf_video" placeholder="https://" autocomplete="off"></div>
-            <div style="display:flex; gap:8px;">
-              <button type="button" class="btn-solid" id="lf_save" style="flex:1;">Save</button>
-              <button type="button" class="btn-quiet" id="lf_cancel">Cancel</button>
-            </div>
-          </div>
-          <div id="fi_list"></div>
-        </div>
-
-        <!-- skills: rate 1-5, one rating per skill per day -->
-        <div id="fi_skills" class="stack-tight" hidden>
-          <div class="note-sm">Tap the dots to rate where each skill is today, from 1 (just starting) to 5 (a real weapon). Re-rate every week or two and the trend shows up here.</div>
-          <div id="fi_skill_list"></div>
-        </div>
-
-        <!-- drills: static library -->
-        <div id="fi_drills" class="stack-tight" hidden>
-          <div class="chips" id="fi_drill_cats"></div>
-          <div id="fi_drill_list"></div>
-        </div>
-
-        <!-- tips: from the content table -->
-        <div id="fi_tips" class="stack-tight" hidden>
-          <div class="chips" id="tp_cats"></div>
-          <div id="tp_list"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ══════════ FUEL ══════════ -->
-    <section class="view" id="view-fuel">
-      <div class="screen-head">
-        <h2 class="h2">Fuel</h2>
-        <span class="when" id="fu_date">—</span>
-      </div>
-
-      <div class="stack">
-        <div class="seg" id="fu_seg">
-          <button type="button" data-pane="diary" class="on">Diary</button>
-          <button type="button" data-pane="cookbook">Cookbook</button>
-          <button type="button" data-pane="planner">Planner</button>
-          <button type="button" data-pane="groceries">Groceries</button>
-        </div>
-
-        <!-- diary -->
-        <div id="fu_diary" class="stack-tight">
-          <div class="card-accent">
-            <span class="tick-l"></span><span class="tick-r"></span>
-            <div class="lab">Eaten today</div>
-            <div style="display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;">
-              <span class="hero-v" id="fu_intake">—</span>
-              <span style="font-size:14px; color:var(--muted);" id="fu_target">—</span>
-            </div>
-            <div class="bar-track" style="margin:8px 0 6px;"><div class="bar-fill" id="fu_bar" style="width:0%"></div></div>
-            <div class="row-between" style="font-size:11px; color:var(--muted);">
-              <span id="fu_macros">—</span><span id="fu_left"></span>
-            </div>
-          </div>
-
-          <div class="card" id="fu_planbar" hidden>
-            <div class="row-between">
-              <div style="min-width:0;">
-                <div class="listrow-t" style="font-size:15px;" id="fu_planname">—</div>
-                <div class="listrow-s" id="fu_planhint">—</div>
-              </div>
-              <div style="flex:0 0 auto;">
-                <button class="pill pill-line" id="fu_planfill" type="button">Fill day</button>
-                <button class="pill pill-line" id="fu_planclear" type="button" hidden>Clear plan</button>
-              </div>
-            </div>
-          </div>
-
-          <div id="fu_meals"></div>
-
-          <div style="display:flex; gap:8px;">
-            <button class="btn-ghost" id="fu_copyBtn" type="button" style="flex:1;">Copy yesterday</button>
-            <button class="btn-solid" id="fu_addBtn" type="button" style="flex:1;">Add food</button>
-          </div>
-        </div>
-
-        <!-- cookbook -->
-        <div id="fu_cookbook" class="stack-tight" hidden>
-          <div class="row-between">
-            <span class="lab">Recipes</span>
-            <span class="lab" id="cb_count">— —</span>
-          </div>
-          <button class="btn-dashed" id="cb_seed" type="button" hidden>Import from my meal plans</button>
-          <div id="cb_list"></div>
-        </div>
-
-        <!-- planner: a week of meals from the cookbook -->
-        <div id="fu_planner" class="stack-tight" hidden>
-          <div class="row-between">
-            <button class="btn-round" id="pw_prev" type="button" aria-label="Previous week">‹</button>
-            <span class="lab" id="pw_label">— —</span>
-            <button class="btn-round" id="pw_next" type="button" aria-label="Next week">›</button>
-          </div>
-          <div class="note-sm" id="pw_note" hidden></div>
-          <div id="pw_days"></div>
-          <button class="btn-quiet" id="pw_clear" type="button" hidden>Clear this week</button>
-          <div class="note-sm">Fill day on the Diary uses the planner for any day it has meals, and your daily plan otherwise.</div>
-          <span class="lab" style="margin-top:8px;">Day plans</span>
-          <div id="pl_list"></div>
-        </div>
-
-        <!-- groceries: built from the week's planner, plus anything added by hand -->
-        <div id="fu_groceries" class="stack-tight" hidden>
-          <div class="row-between">
-            <button class="btn-round" id="gw_prev" type="button" aria-label="Previous week">‹</button>
-            <span class="lab" id="gw_label">— —</span>
-            <button class="btn-round" id="gw_next" type="button" aria-label="Next week">›</button>
-          </div>
-          <div class="note-sm" id="gr_note" hidden></div>
-          <button class="btn-ghost" id="gr_build" type="button">Build from this week's planner</button>
-          <div id="gr_addrow" style="display:flex; gap:8px; align-items:center;">
-            <div class="field" style="flex:1; margin:0;"><input type="text" id="gr_new" placeholder="Add an item…" aria-label="Add a grocery item" autocomplete="off"></div>
-            <button class="btn-ghost" id="gr_add" type="button">Add</button>
-          </div>
-          <div id="gr_list"></div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn-quiet" id="gr_clear" type="button" hidden>Clear ticked items</button>
-            <button class="btn-quiet" id="gr_clearall" type="button" hidden>Clear whole list</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ══════════ PROGRESS ══════════ -->
-    <section class="view" id="view-progress">
-      <div class="seg me-seg">
-        <a href="#/progress" class="on">Progress</a>
-        <a href="#/more" class="">News &amp; settings</a>
-      </div>
-      <div class="screen-head">
-        <h2 class="h2">Progress</h2>
-        <span class="when" id="p_range">—</span>
-      </div>
-
-      <div class="stack">
-        <div class="row-between">
-          <div style="display:flex; align-items:baseline; gap:12px;">
-            <span class="num" style="font-family:var(--cond); font-size:52px; font-weight:600; line-height:1;" id="p_weight">—</span>
-            <span style="font-family:var(--cond); font-size:18px; letter-spacing:0.02em; white-space:nowrap; color:var(--accent);" id="p_delta"></span>
-          </div>
-          <button class="btn-ghost" id="p_logBtn" type="button">Log today</button>
-        </div>
-
-        <div class="card-accent">
-          <span class="tick-l"></span><span class="tick-r"></span>
-          <div class="row-between"><span class="lab" id="p_scope">—</span><span class="cell-n"><span class="key-line"></span> 7-day average &nbsp;<span class="key-dot"></span> weigh-in</span></div>
-          <div class="chart-box"><canvas id="weightChart"></canvas></div>
-        </div>
-
-        <div class="grid2" id="p_grid"></div>
-
-        <div class="card">
-          <div class="row-between"><span class="lab">Last 7 days</span><span class="lab">vs the 7 before</span></div>
-          <div id="p_week"></div>
-        </div>
-
-
-        <div class="stack-tight">
-          <span class="lab">DEXA checkpoints</span>
-          <div class="tbl-wrap">
-            <table>
-              <thead><tr><th>Date</th><th>Label</th><th>Mass</th><th>Fat %</th><th>Lean</th><th></th></tr></thead>
-              <tbody id="dexaBody"></tbody>
-            </table>
-          </div>
-          <div class="field"><label for="d_date">Date</label><input type="date" id="d_date"></div>
-          <div class="field"><label for="d_label">Label</label><input type="text" id="d_label" placeholder="e.g. Post-Camp"></div>
-          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px;">
-            <div class="field"><label for="d_weight">Mass</label><input type="number" step="0.1" inputmode="decimal" id="d_weight"></div>
-            <div class="field"><label for="d_bf">Fat %</label><input type="number" step="0.1" inputmode="decimal" id="d_bf"></div>
-            <div class="field"><label for="d_lean">Lean</label><input type="number" step="0.1" inputmode="decimal" id="d_lean"></div>
-          </div>
-          <button type="button" class="btn-ghost" id="addDexaBtn">Add scan</button>
-        </div>
-
-        <div class="stack-tight">
-          <div class="row-between">
-            <span class="lab">Camp</span>
-            <span class="lab" id="cm_state">—</span>
-          </div>
-
-          <!-- the running camp -->
-          <div class="card" id="cm_current" hidden>
-            <div class="row-between" style="align-items:flex-start;">
-              <div style="min-width:0;">
-                <div class="listrow-t" id="cm_cur_name">—</div>
-                <div class="listrow-s" id="cm_cur_dates">—</div>
-              </div>
-              <button type="button" class="btn-quiet" id="cm_view_current">View</button>
-            </div>
-            <div class="bar-track" style="margin:10px 0 2px;"><div class="bar-fill" id="cm_cur_bar" style="width:0%"></div></div>
-            <div style="display:flex; gap:8px; margin-top:10px;">
-              <button type="button" class="btn-ghost" id="cm_edit" style="flex:1;">Edit</button>
-              <button type="button" class="btn-danger" id="cm_end_btn" style="flex:1;">End camp</button>
-            </div>
-          </div>
-
-          <button type="button" class="btn-solid" id="cm_start_btn" hidden>Start a camp</button>
-
-          <!-- start / edit form -->
-          <div class="card stack-tight" id="cm_form" hidden>
-            <input type="hidden" id="cm_id">
-            <div class="field"><label for="cm_name">Camp name</label><input type="text" id="cm_name" placeholder="e.g. Winter Camp 2027"></div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-              <div class="field"><label for="cm_start">Start</label><input type="date" id="cm_start"></div>
-              <div class="field"><label for="cm_end">End</label><input type="date" id="cm_end"></div>
-            </div>
-            <div class="field"><label for="cm_target">Target weight (optional)</label><input type="number" step="0.1" inputmode="decimal" id="cm_target"></div>
-            <div class="note-sm" id="cm_err" hidden style="color:var(--accent);"></div>
-            <div style="display:flex; gap:8px;">
-              <button type="button" class="btn-solid" id="cm_save" style="flex:1;">Start camp</button>
-              <button type="button" class="btn-quiet" id="cm_cancel">Cancel</button>
-            </div>
-          </div>
-
-          <span class="lab" style="margin-top:8px;">Past camps</span>
-          <div id="cm_list"></div>
-          <div class="note-sm">Tap a camp for its chart and numbers. Removing a camp deletes only the camp record — your weigh-ins, food and training stay in the timeline.</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ══════════ MORE ══════════ -->
-    <section class="view" id="view-more">
-      <div class="seg me-seg">
-        <a href="#/progress" class="">Progress</a>
-        <a href="#/more" class="on">News &amp; settings</a>
-      </div>
-      <div class="screen-head">
-        <h2 class="h2" id="mo_title">More</h2>
-        <span class="when sync-status" id="mo_sync"></span>
-        <span class="when" id="nw_sources" hidden>— —</span>
-      </div>
-
-      <!-- news feed -->
-      <div id="mo_news" class="stack" hidden>
-        <button type="button" class="btn-quiet" id="nw_back" style="align-self:flex-start;">‹ More</button>
-        <div class="chips" id="nw_cats"></div>
-        <div id="nw_lead"></div>
-        <div class="stack-tight">
-          <span class="lab">Latest</span>
-          <div id="nw_list"></div>
-        </div>
-        <div class="note-sm">Summaries are written each morning by the news task from the linked story. Open the source for the full piece.</div>
-      </div>
-
-      <div class="stack" id="mo_main">
-        <div class="stack-tight">
-          <span class="lab">Connections</span>
-          <div class="listrow"><div class="listrow-t">Myzone</div><div class="conn" id="conn_myzone">—</div></div>
-          <div class="listrow"><div class="listrow-t">Gym schedule</div><div class="conn" id="conn_gym">—</div></div>
-          <div class="listrow story" id="news_open" role="button" tabindex="0">
-            <div class="listrow-t">News</div>
-            <div style="display:flex; align-items:center; gap:10px;"><div class="conn" id="conn_news">—</div><span class="listrow-s" aria-hidden="true">›</span></div>
-          </div>
-        </div>
-        <div class="stack-tight">
-          <span class="lab">Gym app</span>
-          <div class="row-between">
-            <div style="min-width:0;">
-              <div class="listrow-t">Open Archetype with a Shortcut</div>
-              <div class="listrow-s" id="gs_state">—</div>
-            </div>
-            <button class="pill pill-line" id="gs_toggle" type="button" aria-pressed="false" style="min-width:52px;">Off</button>
-          </div>
-          <div class="note-sm">iPhone and iPad. Makes “Open app” launch Archetype Boxing Club directly. This device needs a Shortcut named “Open Archetype” with one action: Open App → Archetype Boxing Club. The switch is saved per device — turn it on inside the home-screen app itself.</div>
-        </div>
-
-        <div class="stack-tight">
-          <span class="lab">Targets</span>
-          <div class="field"><label for="s_rmr">RMR (kcal/day at rest)</label><input type="number" id="s_rmr" inputmode="numeric"></div>
-          <div class="field"><label for="s_base">Meal plan base (kcal/day)</label><input type="number" id="s_base" inputmode="numeric"></div>
-          <div style="font-size:12px; color:var(--muted); line-height:1.5;">Each logged day stores the pair in force when it was saved, so changing these affects future days only.</div>
-          <button class="btn-solid" id="saveSettingsBtn" type="button">Save settings</button>
-        </div>
-
-        <div class="stack-tight">
-          <span class="lab">Data</span>
-          <button class="btn-ghost" id="exportBtn" type="button">Export CSV</button>
-          <button class="btn-ghost" id="backfillBtn" type="button">Import backfill log</button>
-          <button class="btn-ghost" id="logoutBtn" type="button">Log out</button>
-        </div>
-
-        <div class="stack-tight">
-          <span class="lab">Danger</span>
-          <div style="font-size:12px; color:var(--muted); line-height:1.5;">Permanently deletes every logged day, every DEXA scan and every camp — on every device that syncs to this database.</div>
-          <button class="btn-danger" id="resetBtn" type="button">Reset cloud data</button>
-        </div>
-
-        <div style="font-size:12px; color:var(--muted);">Fight Camp · PWA build 2.0</div>
-      </div>
-    </section>
-
-    <nav class="tabbar">
-      <a href="#/today" data-tab="today"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>Today</a>
-      <a href="#/train" data-tab="train"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>Train</a>
-      <a href="#/fight" data-tab="fight"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 10a5 5 0 0 1 10 0v4h2a2 2 0 0 1 0 4H8a2 2 0 0 1-2-2z"/><path d="M8 20h8"/></svg>Fight</a>
-      <a href="#/fuel" data-tab="fuel"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8M15 3c2 0 3 3 3 6s-1 4-3 4v8"/></svg>Fuel</a>
-      <a href="#/progress" data-tab="me"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Me</a>
-    </nav>
-
-    <!-- ══════════ ADD FOOD SHEET ══════════ -->
-    <div id="addSheet" hidden>
-      <div id="add_backdrop" class="sheet-backdrop"></div>
-      <div class="sheet">
-        <div class="screen-head">
-          <h2 class="h2">Add to <span id="add_meal">—</span></h2>
-          <button class="btn-x" id="add_close" type="button" aria-label="Close">✕</button>
-        </div>
-
-        <div id="add_browse" class="stack-tight">
-          <div class="seg" id="add_seg">
-            <button type="button" data-tab="favourites" class="on">Favourites</button>
-            <button type="button" data-tab="search">Search</button>
-            <button type="button" data-tab="create">Create</button>
-          </div>
-
-          <div id="add_fav">
-            <div id="fav_list"></div>
-          </div>
-
-          <div id="add_search" hidden>
-            <div class="field"><input type="search" id="add_q" placeholder="Search foods…" autocomplete="off"></div>
-            <div class="note-sm" id="search_notes" hidden></div>
-            <div class="note-sm" id="search_status"></div>
-            <div id="search_list"></div>
-          </div>
-          <!-- create your own food: saved to the foods table as source 'custom' -->
-          <div id="add_create" class="stack-tight" hidden>
-            <div class="field"><label for="cf_name">Food name</label><input type="text" id="cf_name" placeholder="e.g. Homemade chili" autocomplete="off"></div>
-            <div class="field"><label for="cf_brand">Brand (optional)</label><input type="text" id="cf_brand" autocomplete="off"></div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-              <div class="field"><label for="cf_serving">Serving</label><input type="text" id="cf_serving" placeholder="1 bowl" autocomplete="off"></div>
-              <div class="field"><label for="cf_grams">Grams (optional)</label><input type="number" id="cf_grams" inputmode="decimal" step="1" min="0"></div>
-            </div>
-            <span class="lab">Per serving</span>
-            <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px;">
-              <div class="field"><label for="cf_kcal">kcal</label><input type="number" id="cf_kcal" inputmode="decimal" step="1" min="0"></div>
-              <div class="field"><label for="cf_protein">Protein g</label><input type="number" id="cf_protein" inputmode="decimal" step="0.1" min="0"></div>
-              <div class="field"><label for="cf_fat">Fat g</label><input type="number" id="cf_fat" inputmode="decimal" step="0.1" min="0"></div>
-              <div class="field"><label for="cf_carb">Carbs g</label><input type="number" id="cf_carb" inputmode="decimal" step="0.1" min="0"></div>
-            </div>
-            <div class="note-sm" id="cf_err" hidden style="color:var(--accent);"></div>
-            <button class="btn-solid" id="cf_save" type="button">Save food and choose a portion</button>
-            <div class="note-sm">Saved to your food list in the app's database, so it shows in Favourites and at the top of Search from now on.</div>
-          </div>
-        </div>
-
-        <div id="add_portion" class="stack-tight" hidden>
-          <button class="btn-quiet" id="p_back" type="button" style="align-self:flex-start;">‹ Back</button>
-          <div class="listrow-t" id="p_name">—</div>
-          <div class="listrow-s" id="p_sub">—</div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <div class="field"><label for="p_qty">Amount</label><input type="number" id="p_qty" inputmode="decimal" step="0.1" value="1"></div>
-            <div class="field"><label for="p_unit">Unit</label>
-              <select id="p_unit" class="sel"><option value="serving">serving</option><option value="g">grams</option></select>
-            </div>
-          </div>
-          <div class="note-sm" id="p_servinghint">—</div>
-          <div class="card-accent" style="text-align:center;">
-            <span class="tick-l"></span><span class="tick-r"></span>
-            <div class="lab">This portion</div>
-            <div class="hero-v" id="p_kcal" style="font-size:44px;">—</div>
-            <div class="note-sm" id="p_macros">—</div>
-          </div>
-          <button class="btn-solid" id="p_add" type="button">Add to diary</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ══════════ RECIPE SHEET ══════════ -->
-    <div id="recipeSheet" hidden>
-      <div id="r_backdrop" class="sheet-backdrop"></div>
-      <div class="sheet">
-        <div class="screen-head">
-          <h2 class="h2" id="r_name">—</h2>
-          <button class="btn-x" id="r_close" type="button" aria-label="Close">✕</button>
-        </div>
-        <div class="stack-tight">
-          <div class="lab" id="r_macros">—</div>
-          <div class="note-sm" id="r_desc" hidden>—</div>
-          <span class="lab" style="margin-top:6px;">Ingredients</span>
-          <div id="r_ing"></div>
-          <span class="lab" id="r_steps_lab" style="margin-top:6px;">Method</span>
-          <div id="r_steps"></div>
-          <button class="btn-solid" id="r_add" type="button">Add to diary</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ══════════ CAMP LOOK-BACK SHEET ══════════ -->
-    <div id="campSheet" hidden>
-      <div id="cs_backdrop" class="sheet-backdrop"></div>
-      <div class="sheet">
-        <div class="screen-head">
-          <h2 class="h2" id="cs_name">—</h2>
-          <button class="btn-x" id="cs_close" type="button" aria-label="Close">✕</button>
-        </div>
-        <div class="stack-tight">
-          <div class="lab" id="cs_dates">—</div>
-          <div class="card-accent">
-            <span class="tick-l"></span><span class="tick-r"></span>
-            <div class="lab">Weight</div>
-            <div class="chart-box" id="cs_chartbox"><canvas id="campChart"></canvas></div>
-            <div class="note-sm" id="cs_chartnote" hidden>No weigh-ins inside this camp's dates.</div>
-          </div>
-          <div class="grid2" id="cs_weight"></div>
-          <span class="lab" id="cs_train_lab" style="margin-top:6px;">Fuel and training</span>
-          <div class="grid2" id="cs_train"></div>
-          <span class="lab" id="cs_dexa_lab" style="margin-top:6px;">DEXA scans</span>
-          <div id="cs_dexa"></div>
-        </div>
-      </div>
-    </div>
-    <!-- ══════════ ARTICLE READER ══════════ -->
-    <div id="articleSheet" hidden>
-      <div id="ar_backdrop" class="sheet-backdrop"></div>
-      <div class="sheet">
-        <div class="screen-head">
-          <span class="lab" id="ar_cat">—</span>
-          <button class="btn-x" id="ar_close" type="button" aria-label="Close">✕</button>
-        </div>
-        <div class="stack-tight">
-          <h2 class="article-title" id="ar_title">—</h2>
-          <div class="lab" id="ar_meta">—</div>
-          <p class="article-body" id="ar_summary"></p>
-          <div class="card" id="ar_why_box">
-            <div class="lab">Why it matters</div>
-            <div class="note-sm" id="ar_why" style="color:var(--paper); font-size:13.5px;"></div>
-          </div>
-          <a class="btn-solid" id="ar_link" href="#" target="_blank" rel="noopener">Read at the source ↗</a>
-          <div class="note-sm">A summary in our own words. The full story is on the publisher's site.</div>
-        </div>
-      </div>
-    </div>
-    <!-- ══════════ RECIPE PICKER (planner) ══════════ -->
-    <div id="pickSheet" hidden>
-      <div id="pk_backdrop" class="sheet-backdrop"></div>
-      <div class="sheet">
-        <div class="screen-head">
-          <h2 class="h2" id="pk_title">—</h2>
-          <button class="btn-x" id="pk_close" type="button" aria-label="Close">✕</button>
-        </div>
-        <div id="pk_list"></div>
-      </div>
-    </div>
-    <!-- toast -->
-    <div id="toast" hidden>
-      <span id="toast_msg">—</span>
-      <button id="toast_action" type="button" hidden>Undo</button>
-    </div>
-
-    <!-- ══════════ ENTRY SHEET ══════════ -->
-    <div id="entrySheet" hidden>
-      <div id="entryBackdrop"></div>
-      <div class="sheet">
-        <div class="screen-head">
-          <h2 class="h2">Log — <span id="f_datelab">—</span></h2>
-          <button class="btn-x" id="entryClose" type="button" aria-label="Close">✕</button>
-        </div>
-
-        <form id="entryForm" class="stack-tight">
-          <div class="field"><label for="f_date">Date</label><input type="date" id="f_date" required></div>
-
-          <div class="card-accent">
-            <span class="tick-l"></span><span class="tick-r"></span>
-            <div class="lab">Morning weigh-in</div>
-            <div class="wi-row">
-              <button type="button" class="step" id="f_wminus" aria-label="Decrease weight">−</button>
-              <div class="wi-mid">
-                <input type="number" step="0.1" inputmode="decimal" id="f_weight" class="wi-input" placeholder="—">
-                <small>lb</small>
-              </div>
-              <button type="button" class="step" id="f_wplus" aria-label="Increase weight">+</button>
-            </div>
-            <div class="cell-n" id="f_wprev">—</div>
-          </div>
-
-          <div>
-            <div class="lab" style="margin-bottom:5px;">Extra calories</div>
-            <input type="number" step="1" inputmode="numeric" id="f_extra" class="big-input" placeholder="0">
-            <div class="quick" id="f_extraquick">
-              <button type="button" data-v="100">+100</button>
-              <button type="button" data-v="250">+250</button>
-              <button type="button" data-v="500">+500</button>
-              <button type="button" data-v="1000">+1000</button>
-            </div>
-          </div>
-
-          <div>
-            <div class="row-between" style="margin-bottom:5px;">
-              <span class="lab">Training</span>
-              <span id="f_trainstate"></span>
-            </div>
-            <div class="train-box">
-              <span class="train-v" id="f_trainval">—</span>
-              <span class="train-src" id="f_trainsrc">—</span>
-            </div>
-            <div id="f_trainedit" class="train-edit" hidden>
-              <input type="number" step="1" inputmode="numeric" id="f_training" placeholder="override kcal">
-              <button type="button" class="btn-ghost" id="f_trainsave">Set</button>
-            </div>
-            <div class="train-acts">
-              <button type="button" class="btn-quiet" id="f_trainunlock">Override</button>
-              <button type="button" class="btn-quiet" id="f_trainauto">Release to auto</button>
-            </div>
-          </div>
-
-          <div class="field"><label for="f_notes">Notes</label><input type="text" id="f_notes" placeholder="optional"></div>
-
-          <div class="rule"></div>
-          <div class="row-between">
-            <span class="lab" id="f_netlab">Net deficit</span>
-            <span class="net-v" id="f_net">—</span>
-          </div>
-
-          <button type="submit" class="btn-solid">Commit entry</button>
-          <div class="sync-status"></div>
-          <button type="button" class="btn-danger" id="f_delete" hidden>Delete this day</button>
-        </form>
-      </div>
-    </div>
-
-  </div><!-- #appRoot -->
-
-<script type="module" src="js/app.js"></script>
+    <main class="app">
+      <section id="view-vitals"></section>
+      <section id="view-training" hidden></section>
+      <section id="view-food" hidden></section>
+      <section id="view-me" hidden></section>
+    </main>
+
+    <div class="tabbar"><nav>
+      <a href="#/vitals" data-tab="vitals"><svg viewBox="0 0 24 24"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>Vitals</a>
+      <a href="#/training" data-tab="training"><svg viewBox="0 0 24 24"><path d="M6 10a5 5 0 0 1 10 0v4h2a2 2 0 0 1 0 4H8a2 2 0 0 1-2-2z"/><path d="M8 20h8"/></svg>Training</a>
+      <a href="#/food" data-tab="food"><svg viewBox="0 0 24 24"><path d="M7 3v8a2 2 0 0 0 2 2v8"/><path d="M11 3v8a2 2 0 0 1-2 2"/><path d="M17 21V3c-2 1.5-3 4-3 7s1 4 3 4"/></svg>Food</a>
+      <a href="#/me" data-tab="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Me</a>
+    </nav></div>
+  </div>
+
+  <div class="scrim" id="scrim"></div>
+  <div class="sheet" id="sheet"><div class="grab"></div><div id="sheetBody"></div></div>
+  <div class="toast" id="toast"></div>
+
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>

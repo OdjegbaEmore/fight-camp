@@ -1,13 +1,13 @@
 {
   "name": "Fight Camp Tracker",
   "short_name": "Fight Camp",
-  "description": "Weigh-ins, calorie deficit tracking, and DEXA checkpoints for Archetype Boxing Summer Fight Camp 2026.",
+  "description": "Vitals, training log and food diary for fight camp.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f4f3ec",
-  "theme_color": "#f4f3ec",
+  "background_color": "#0d0f11",
+  "theme_color": "#0d0f11",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }

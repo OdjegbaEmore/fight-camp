@@ -1,16 +1,28 @@
 // Minimal offline cache for the Fight Camp Tracker PWA.
 // Network-first (with cache fallback) for the HTML shell so code updates show up immediately;
 // cache-first (stale-while-revalidate) for static assets that rarely change.
-const CACHE_NAME = 'fight-camp-tracker-v19';
+const CACHE_NAME = 'fight-camp-tracker-v20';
 const APP_SHELL = [
   './',
   './index.html',
+  './classic.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
   './apple-touch-icon.png',
   // ES modules. The app is split across these with no build step, so every one
   // has to be precached or the app cannot start offline.
+  './js/main.js',
+  './js/ui.js',
+  './js/charts.js',
+  './js/day.js',
+  './js/sessions.js',
+  './js/camp-plan.js',
+  './js/views/vitals.js',
+  './js/views/training.js',
+  './js/views/food.js',
+  './js/views/me.js',
+  // classic.html (round timer, drills, planner)
   './js/app.js',
   './js/config.js',
   './js/state.js',
@@ -35,7 +47,8 @@ const APP_SHELL = [
   './js/views/entry.js',
   'https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js',
-  // G1 typography — if the font URL in index.html changes, change it here too.
+  // Typography — if a font URL in index.html or classic.html changes, change it here too.
+  'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Inter+Tight:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap',
   'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@500;600;700;800&display=swap'
 ];
 

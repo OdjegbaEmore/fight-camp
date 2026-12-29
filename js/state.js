@@ -35,6 +35,10 @@ export const state = {
   fightLog: [],
   skillRatings: [],
   oura: [],          // oura_daily rows, newest first; null = table missing
+  fcWorkouts: [],    // fightcamp_workouts, newest first; null = table missing
+  phase10: false,    // supabase-phase10.sql run: session notes + punch speed
+  foodDays: {},      // { date: { kcal, protein, extra } } for the last 90 days; null = unreadable
+  recentFoods: [],   // most-logged unplanned foods, for one-tap adds
   // The date the entry sheet is currently editing. Was the Log tab's date field.
   editDate: null
 };

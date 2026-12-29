@@ -145,7 +145,7 @@ export async function loadAll(){
   state.fightLog = flRes.error ? null : (flRes.data || []).map(r => ({
     id:r.id, date:r.date, kind:r.kind, rounds:r.rounds, partner:r.partner || '',
     feel:r.feel, worked:r.worked || '', fix:r.fix || '', videoUrl:r.video_url || '',
-    className:r.class_name || ''
+    className:r.class_name || '', sessionKey:r.session_key || null
   }));
   const srRes = await sb.from('skill_ratings').select('*').order('date', { ascending: true });
   state.skillRatings = srRes.error ? null : (srRes.data || []).map(r => ({
@@ -153,8 +153,19 @@ export async function loadAll(){
   }));
 
   // Phase 9 — Oura daily numbers, written by oura_sync.py on the Air. null = table missing.
-  const ouRes = await sb.from('oura_daily').select('*').order('day', { ascending: false }).limit(30);
+  const ouRes = await sb.from('oura_daily').select('*').order('day', { ascending: false }).limit(120);
   state.oura = ouRes.error ? null : (ouRes.data || []);
+
+  // Phase 8 — FightCamp punch-tracker workouts, written by fightcamp_sync.py on the Air.
+  // avg_speed and workout_link arrive with supabase-phase10.sql. null = table missing.
+  const fcRes = await sb.from('fightcamp_workouts').select('*')
+    .gte('date', isoMinusDays(todayISO(), 180)).order('date', { ascending: false });
+  state.fcWorkouts = fcRes.error ? null : (fcRes.data || []).map(r => ({
+    id:r.id, date:r.date, title:r.workout_title || '', type:r.workout_type || '',
+    roundMin:r.round_min, output:r.output, strikes:r.strikes, minutes:r.minutes,
+    calories:r.calories, avgHr:r.avg_hr, peakHr:r.peak_hr,
+    avgSpeed: r.avg_speed ?? null, workoutLink: r.workout_link ?? null
+  }));
 
   setSyncStatus('ok');
   return true;
@@ -272,6 +283,7 @@ export function setupRealtime(){
   // Only once supabase-phase7.sql has made them: a missing table can fail the whole channel.
   if (state.fightLog !== null && state.skillRatings !== null) tables.push('fight_log','skill_ratings');
   if (state.oura !== null) tables.push('oura_daily');
+  if (state.fcWorkouts !== null) tables.push('fightcamp_workouts');
   tables.forEach(table => {
     realtimeChannel.on('postgres_changes', { event:'*', schema:'public', table }, redraw);
   });
@@ -823,6 +835,7 @@ export async function saveFightLog(item){
     feel: item.feel ?? null, worked: item.worked || null, fix: item.fix || null,
     video_url: item.videoUrl || null, class_name: item.className || null
   };
+  if (item.sessionKey) row.session_key = item.sessionKey;   // supabase-phase10.sql
   const q = item.id
     ? sb.from('fight_log').update(row).eq('id', item.id)
     : sb.from('fight_log').insert(row);
@@ -857,4 +870,71 @@ export async function saveFightProfile(f){
   setSyncStatus(error ? 'error' : 'ok', error && error.message);
   if (!error) { await loadAll(); hooks.render(); }
   return !error;
+}
+
+
+// ---------------------------------------------------------------------------
+// The slim app (Phase 10)
+// ---------------------------------------------------------------------------
+
+// Can the database take session notes and punch speed yet? A probe read of the
+// two new columns: an error means supabase-phase10.sql hasn't been run.
+export async function checkPhase10(){
+  const { error } = await sb.from('fightcamp_workouts').select('avg_speed,workout_link').limit(1);
+  state.phase10 = !error;
+  return state.phase10;
+}
+
+export async function saveFcSpeed(id, speed){
+  setSyncStatus('saving');
+  const { error } = await sb.from('fightcamp_workouts').update({ avg_speed: speed }).eq('id', id);
+  setSyncStatus(error ? 'error' : 'ok', error && error.message);
+  if (!error) { await loadAll(); hooks.render(); }
+  return !error;
+}
+
+// null = match automatically, 0 = keep on its own, else a workouts.id.
+export async function saveFcLink(id, link){
+  setSyncStatus('saving');
+  const { error } = await sb.from('fightcamp_workouts').update({ workout_link: link }).eq('id', id);
+  setSyncStatus(error ? 'error' : 'ok', error && error.message);
+  if (!error) { await loadAll(); hooks.render(); }
+  return !error;
+}
+
+// Daily food totals and recent unplanned foods, for Trends and the quick-add row.
+// food_log is otherwise loaded a day at a time.
+export async function loadFoodHistory(days = 90){
+  const from = isoMinusDays(todayISO(), days);
+  const { data, error } = await sb.from('food_log').select('date,name,kcal,protein,source')
+    .gte('date', from).order('date', { ascending: true });
+  if (error) { state.foodDays = null; state.recentFoods = []; return; }
+  const byDay = {}, counts = new Map();
+  (data || []).forEach(r => {
+    const d = byDay[r.date] || (byDay[r.date] = { kcal: 0, protein: 0, extra: 0 });
+    d.kcal += Number(r.kcal) || 0; d.protein += Number(r.protein) || 0;
+    if (r.source !== 'plan') {
+      d.extra += Number(r.kcal) || 0;
+      const k = r.name;
+      const c = counts.get(k) || { name: r.name, kcal: Number(r.kcal) || 0, protein: Number(r.protein) || 0, n: 0 };
+      c.n++; c.kcal = Number(r.kcal) || 0; c.protein = Number(r.protein) || 0;
+      counts.set(k, c);
+    }
+  });
+  state.foodDays = byDay;
+  state.recentFoods = [...counts.values()]
+    .filter(c => c.name !== 'Extra calories (logged before the diary)')
+    .sort((a, b) => b.n - a.n).slice(0, 6);
+}
+
+export async function addDexaScan(scan){
+  setSyncStatus('saving');
+  const { error } = await sb.from('dexa_scans').insert({
+    date: scan.date, label: scan.label || 'DEXA', weight: scan.weight, bf: scan.bf, lean: scan.lean
+  });
+  setSyncStatus(error ? 'error' : 'ok', error && error.message);
+  if (error) return false;
+  if (scan.rmr) await saveSettings({ rmr: scan.rmr });
+  await loadAll(); hooks.render();
+  return true;
 }

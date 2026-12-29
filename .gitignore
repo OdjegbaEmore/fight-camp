@@ -4,3 +4,4 @@ SESSION_NOTES.md
 # Generated preview build — 94KB with real data baked in, never commit
 _preview*.html
 tools/__pycache__/
+_preview_build/
