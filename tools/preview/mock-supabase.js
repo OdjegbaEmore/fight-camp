@@ -35,6 +35,12 @@
     function match(r){ return filters.every(f => f(r)); }
     function run(){
       if (window.PREVIEW_MISSING_P10 && op === 'select' && /avg_speed/.test(cols)) return { data:null, error:{ message:'column does not exist' } };
+      // Mirror the real NOT NULL columns, so the preview fails where the real app would.
+      const NN = { food_log: ['qty','unit','kcal','protein','fat','carb'] };
+      if ((op === 'insert' || op === 'upsert') && NN[table]) {
+        const bad = [].concat(payload).some(r => NN[table].some(c => c in r && r[c] == null));
+        if (bad) return { data:null, error:{ message:'null value violates not-null constraint' } };
+      }
       const all = rows();
       if (op === 'select') {
         let out = all.filter(match);

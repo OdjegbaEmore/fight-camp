@@ -82,8 +82,8 @@ async function toggle(key){
     const m = plannedMeals(date).find(x => x.key === key); if (!m) return;
     const row = state.diary.find(d => d.source === 'plan' && d.name === m.name);
     if (row) await removeDiaryItem(row.id, date);
-    else await addDiaryItem({ date, meal: m.meal, name: m.name, qty: 1, unit: 'serving',
-                              kcal: m.kcal, protein: m.protein, fat: null, carb: null, source: 'plan' });
+    else if (!(await addDiaryItem({ date, meal: m.meal, name: m.name, qty: 1, unit: 'serving',
+                              kcal: m.kcal, protein: m.protein, fat: 0, carb: 0, source: 'plan' }))) toast("Couldn't save. Check your connection and try again.");
     loadFoodHistory();
   } finally { busy = false; }
 }
@@ -107,7 +107,7 @@ function openAdd(){
 
 async function add(f){
   const ok = await addDiaryItem({ date, meal:'extra', name:f.name, qty:1, unit:'serving',
-                                  kcal:f.kcal, protein:f.protein, fat:null, carb:null, source:'manual' });
+                                  kcal:f.kcal, protein:f.protein ?? 0, fat:0, carb:0, source:'manual' });
   if (ok) { toast(`Added ${f.name}, ${n0(f.kcal)} kcal`); loadFoodHistory(); }
   else toast('Could not save. Check your connection.');
 }

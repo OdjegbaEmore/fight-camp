@@ -439,8 +439,9 @@ export async function addDiaryItem(item){
   setSyncStatus('saving');
   const { data, error } = await sb.from('food_log').insert({
     date:item.date, meal:item.meal, food_id:item.foodId ?? null, recipe_id:item.recipeId ?? null,
-    name:item.name, qty:item.qty, unit:item.unit,
-    kcal:item.kcal, protein:item.protein, fat:item.fat, carb:item.carb,
+    // These columns are NOT NULL with default 0; an explicit null is rejected, so send 0.
+    name:item.name, qty:item.qty ?? 1, unit:item.unit || 'serving',
+    kcal:item.kcal ?? 0, protein:item.protein ?? 0, fat:item.fat ?? 0, carb:item.carb ?? 0,
     source:item.source || 'manual'
   }).select().single();
   setSyncStatus(error ? 'error' : 'ok', error && error.message);
