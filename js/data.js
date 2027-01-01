@@ -74,7 +74,7 @@ export async function loadAll(){
   const wRes = await sb.from('workouts').select('*').order('start_time', { ascending: true });
   state.workouts = wRes.error ? [] : (wRes.data || []).map(r => ({
     id: r.id, date: r.date, startTime: r.start_time, minutes: r.minutes,
-    avgEffort: r.avg_effort, calories: r.calories, name: r.name || ''
+    avgEffort: r.avg_effort, calories: r.calories, name: r.name || '', nameAuto: r.name_auto ?? null
   }));
 
   // Two months back is plenty for the Classes pane; the future is all of it.
@@ -213,13 +213,19 @@ export async function deleteDexa(id){
   setSyncStatus(error ? 'error' : 'ok', error && error.message);
 }
 
+// A typed name is never overwritten: myzone_sync never sends `name`, and
+// archetype_sync only writes it while it is empty or still its own last value.
+// An empty name clears it (the session goes back to its automatic name).
 export async function saveWorkoutName(id, name){
   const w = state.workouts.find(x => x.id === id);
-  if (!w || w.name === name) return;
-  w.name = name;
+  if (!w) return false;
+  const v = (name || '').trim() || null;
   setSyncStatus('saving');
-  const { error } = await sb.from('workouts').update({ name }).eq('id', id);
+  const { error } = await sb.from('workouts').update({ name: v }).eq('id', id);
   setSyncStatus(error ? 'error' : 'ok', error && error.message);
+  if (error) return false;
+  w.name = v || '';
+  return true;
 }
 
 export async function saveSettings(next){

@@ -8,7 +8,7 @@ import { sessionsFor } from '../sessions.js';
 import { planDay, planWeek, SC, SC_INTRO, SC_INTERVALS, SC_WEEKS } from '../camp-plan.js';
 import { myzoneOn } from '../day.js';
 import { esc, n0, dayName, clock, addDays, mondayOf, openSheet, closeSheet, toast, confirmTap } from '../ui.js';
-import { saveFightLog, deleteFightLog, saveFcSpeed, saveFcLink } from '../data.js';
+import { saveFightLog, deleteFightLog, saveFcSpeed, saveFcLink, saveWorkoutName } from '../data.js';
 
 let sel = null;
 const DOW = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
@@ -84,8 +84,13 @@ function solName(s, pd){
   return 'Solo workout';
 }
 
+// What a session is called: a name you typed wins; otherwise the class, or the
+// automatic solo name. (A name the Archetype sync wrote is not "typed".)
+function typedName(w){ return w && w.name && w.name !== w.nameAuto ? w.name : ''; }
+function sName(s, pd){ return typedName(s.workout) || (s.kind === 'class' ? s.title : solName(s, pd)); }
+
 function sessionCard(s, pd){
-  const title = s.kind === 'class' ? s.title : solName(s, pd);
+  const title = sName(s, pd);
   const w = s.workout, f = s.fc;
   const speed = f ? (f.avgSpeed != null ? `<span class="v">${f.avgSpeed}<small>mph</small></span>`
     : `<button class="src add" style="align-self:flex-start;margin-top:3px" data-speed="${f.id}">+ Add</button>`) : '';
@@ -130,8 +135,8 @@ function openNotes(key, existing){
   const kind = existing ? (existing.kind === 'spar' ? 'spar' : 'workout') : (isRing ? 'spar' : 'workout');
   const e = existing || {};
   const p10 = state.phase10;
-  openSheet(`<h2>Notes</h2><div class="sub">${dayName(sel)}${s ? ' · ' + esc(s.kind === 'class' ? s.title : solName(s, planDay(sel))) : ''}</div>
-    ${!key && opts.length ? `<label class="f">Session</label><select id="nt_sess"><option value="">The day in general</option>${opts.map(o => `<option value="${esc(o.key)}">${o.start ? clock(o.start) + ' · ' : ''}${esc(o.kind === 'class' ? o.title : solName(o, planDay(sel)))}</option>`).join('')}</select>` : ''}
+  openSheet(`<h2>Notes</h2><div class="sub">${dayName(sel)}${s ? ' · ' + esc(sName(s, planDay(sel))) : ''}</div>
+    ${!key && opts.length ? `<label class="f">Session</label><select id="nt_sess"><option value="">The day in general</option>${opts.map(o => `<option value="${esc(o.key)}">${o.start ? clock(o.start) + ' · ' : ''}${esc(sName(o, planDay(sel)))}</option>`).join('')}</select>` : ''}
     <div class="seg" id="nt_seg" style="margin-top:14px"><button data-k="workout" class="${kind === 'workout' ? 'on' : ''}">Workout notes</button><button data-k="spar" class="${kind === 'spar' ? 'on' : ''}">Sparring notes</button></div>
     <div id="nt_workout" ${kind === 'workout' ? '' : 'hidden'}>
       ${p10 ? '' : '<div class="note down">Workout notes need one database step first: see Me, "Finish setup".</div>'}
@@ -183,7 +188,7 @@ function openSession(key){
   const s = find(key); if (!s) return;
   const pd = planDay(sel), w = s.workout, f = s.fc;
   const sameDay = sessionsFor(sel, localNow()).sessions.filter(x => x.workout);
-  openSheet(`<h2>${esc(s.kind === 'class' ? s.title : solName(s, pd))}</h2>
+  openSheet(`<h2>${esc(sName(s, pd))}</h2>
     <div class="sub">${dayName(sel)}${s.start ? ' · ' + clock(s.start) : ''}${s.coach ? ' · ' + esc(s.coach) : ''}</div>
     <div class="card" style="margin-top:12px"><div class="lab">${s.classes.length ? 'Archetype class' : 'No class booked'}</div>
       <div class="sub" style="margin-top:4px">${s.classes.length ? s.classes.map(c => clock(c.startTime) + ' ' + esc(c.className)).join('<br>') + (w ? '<br>Matched to the Myzone workout by time.' : '<br>No Myzone workout overlaps this class.') : 'A Myzone workout with no class at the same time.'}</div></div>
@@ -197,12 +202,14 @@ function openSession(key){
       <div class="note">FightCamp's calories aren't counted, so the session isn't counted twice with Myzone.</div>
       ${state.phase10 ? `<label class="f">Belongs with</label><select id="sd_link">
         <option value="auto" ${f.workoutLink == null ? 'selected' : ''}>Match automatically</option>
-        ${sameDay.map(x => `<option value="${x.workout.id}" ${f.workoutLink === x.workout.id ? 'selected' : ''}>${clock(x.start)} · ${esc(x.kind === 'class' ? x.title : solName(x, pd))}</option>`).join('')}
+        ${sameDay.map(x => `<option value="${x.workout.id}" ${f.workoutLink === x.workout.id ? 'selected' : ''}>${clock(x.start)} · ${esc(sName(x, pd))}</option>`).join('')}
         <option value="0" ${f.workoutLink === 0 ? 'selected' : ''}>Keep it on its own</option></select>` : ''}
       <div class="gap"></div><button class="btn ghost" id="sd_speed">${f.avgSpeed != null ? 'Edit' : '+ Add'} punch speed</button></div>` : ''}
     ${s.notes.length ? `<div class="card"><div class="lab">Notes</div>${s.notes.map(n => `<div data-note="${n.id}" style="cursor:pointer">${noteBox(n)}</div>`).join('')}<div class="sub" style="margin-top:6px">Tap a note to edit it.</div></div>` : ''}
-    <button class="btn ${s.notes.length ? 'ghost' : ''}" id="sd_notes">+ Add notes</button>`, body => {
+    <button class="btn ${s.notes.length ? 'ghost' : ''}" id="sd_notes">+ Add notes</button>
+    ${w ? '<button class="btn ghost" id="sd_rename" style="margin-top:8px">Rename workout</button>' : ''}`, body => {
     const q = id => body.querySelector(id);
+    if (q('#sd_rename')) q('#sd_rename').onclick = () => openRename(s, pd);
     q('#sd_notes').onclick = () => openNotes(key);
     if (q('#sd_speed')) q('#sd_speed').onclick = () => openSpeed(f);
     body.querySelectorAll('[data-note]').forEach(d => d.onclick = () =>
@@ -211,6 +218,25 @@ function openSession(key){
       const v = ev.target.value; closeSheet();
       await saveFcLink(f.id, v === 'auto' ? null : Number(v)); toast('Link saved');
     };
+  });
+}
+
+function openRename(s, pd){
+  const w = s.workout, auto = s.kind === 'class' ? s.title : solName(Object.assign({}, s, { workout: Object.assign({}, w, { name: w.nameAuto || '' }) }), pd);
+  openSheet(`<h2>Rename workout</h2><div class="sub">${dayName(s.workout.date)}${s.start ? ' · ' + clock(s.start) : ''}. Call it what you actually did. Syncs won't change it.</div>
+    <label class="f">Name</label><input id="rn_v" value="${esc(typedName(w) || sName(s, pd))}" autocomplete="off">
+    <div class="gap"></div><button class="btn" id="rn_save">Save</button>
+    ${typedName(w) ? `<button class="btn ghost" id="rn_reset" style="margin-top:8px">Go back to "${esc(auto)}"</button>` : ''}`, body => {
+    const q = id => body.querySelector(id);
+    setTimeout(() => { q('#rn_v').focus(); q('#rn_v').select(); }, 250);
+    const save = async v => {
+      closeSheet();
+      const ok = await saveWorkoutName(w.id, v);
+      renderTraining();
+      toast(ok ? (v ? 'Renamed' : 'Back to the automatic name') : 'Could not save. Check your connection.');
+    };
+    q('#rn_save').onclick = () => { const v = q('#rn_v').value.trim(); if (!v) { toast('Enter a name'); return; } save(v); };
+    if (q('#rn_reset')) q('#rn_reset').onclick = () => save('');
   });
 }
 
