@@ -218,6 +218,39 @@ export const PLAN_DAYS = ROWS.map(([date, week, am, pm, breakfast, lunch, dinner
 
 const BY_DATE = new Map(PLAN_DAYS.map(d => [d.date, d]));
 export function planDay(iso){ return BY_DATE.get(iso) || null; }
+// S&C sessions, copied from the plan doc's "S&C sessions" section (2027-01-01).
+export const SC = {
+  A: { title: 'S&C A: legs and hips', moves: [
+    ['Broad jump', '3', 'Stick the landing, rest 60 to 90 seconds'],
+    ['Rotational med ball throw', '5 per side', 'Drive from the back hip'],
+    ['Kettlebell swing', '8', 'Snap the hips'],
+    ['Dumbbell split squat', '8 per side', 'Left leg first, plus 1 extra set on the left'],
+    ['Romanian deadlift', '8', 'Moderate weight, slow down, fast up'],
+    ['Pallof press', '10 per side', 'Pair with the deadlift to save time']
+  ], note: 'The extra left-leg set is there because your DEXA showed 3.9 lb less lean mass in the left leg than the right.' },
+  B: { title: 'S&C B: upper body and rotation', moves: [
+    ['Med ball chest throw', '5', 'Max speed, full reset each rep'],
+    ['Rotational med ball slam', '5 per side', 'Fast and loose'],
+    ['Landmine punch-press', '6 per side', 'Light, thrown like a cross'],
+    ['One-arm dumbbell row', '10 per side', 'Pair with push-ups'],
+    ['Push-up or dumbbell bench', '8', 'Fast on the way up'],
+    ['Band pull-apart', '15', 'Pair with neck holds'],
+    ['Neck holds', '15 seconds each direction', 'Gentle pressure with your hand']
+  ], note: 'B stays at 2 sets all camp because it lands the day before ring class and your arms need to be fresh.' }
+};
+export const SC_INTRO = 'Fast and explosive, not heavy. About 40 minutes with a 5-minute warm-up. Explosive moves first, and end a set when you slow down.';
+export const SC_INTERVALS = 'Bike intervals: 30 seconds hard, 90 seconds easy.';
+// Sets and weight by week: [A sets, B sets, weight note]
+export const SC_WEEKS = {
+  2: [2, 2, 'Find weights that leave 4 good reps in the tank'],
+  3: [3, 2, 'Same weights as week 2'],
+  4: [3, 2, 'Go up slightly, leave 3 reps in the tank'],
+  5: [2, 2, 'Light week: back to week 2 weights'],
+  6: [3, 2, 'Week 4 weights'],
+  7: [3, 2, 'Go up slightly if every rep stayed fast'],
+  8: [2, 2, 'Same as week 7']
+};
+
 export function planWeek(n){ return WEEKS.find(w => w.n === n) || null; }
 
 // The day's planned meals in eating order: banana, breakfast, lunch, dinner, snack,

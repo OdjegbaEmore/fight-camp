@@ -145,6 +145,12 @@
   .quick button { border:1px solid var(--line-soft); background:rgba(255,255,255,0.06); border-radius:999px; padding:6px 11px; font-size:12.5px; color:var(--text); }
 
   /* me */
+  details.sc { margin-top:10px; padding:10px 12px; border-radius:14px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.06); }
+  details.sc summary { list-style:none; display:flex; justify-content:space-between; gap:8px; cursor:pointer; font-weight:600; font-size:14px; }
+  details.sc summary::-webkit-details-marker { display:none; }
+  details.sc[open] summary .sub { transform:none; }
+  .sc-move { align-items:flex-start; gap:10px; }
+  .sc-move > .sub { white-space:nowrap; }
   .h1btn { all:unset; cursor:pointer; }
   .sub.link { all:unset; cursor:pointer; display:block; margin-top:4px; font-size:13px; color:var(--accent); }
   .avatar { width:40px; height:40px; border-radius:50%; display:grid; place-items:center; font-weight:700; font-size:14px; color:var(--bg); background:var(--grad); }

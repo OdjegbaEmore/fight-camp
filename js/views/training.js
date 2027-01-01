@@ -5,7 +5,7 @@ import { state } from '../state.js';
 import { el, todayISO } from '../util.js';
 import { localNow } from '../archetype.js';
 import { sessionsFor } from '../sessions.js';
-import { planDay, planWeek } from '../camp-plan.js';
+import { planDay, planWeek, SC, SC_INTRO, SC_INTERVALS, SC_WEEKS } from '../camp-plan.js';
 import { myzoneOn } from '../day.js';
 import { esc, n0, dayName, clock, addDays, mondayOf, openSheet, closeSheet, toast, confirmTap } from '../ui.js';
 import { saveFightLog, deleteFightLog, saveFcSpeed, saveFcLink } from '../data.js';
@@ -53,7 +53,25 @@ function planCard(iso, t, pd, wk, sessions){
   return `<div class="card">
     <div class="row"><span class="lab">${iso === t ? "Today's plan" : dayName(iso) + ' plan'}</span><span class="sub">Myzone <b>${n0(mz)}</b> / ${n0(pd.myzone)}</span></div>
     <div style="margin-top:6px">${lines}</div>
+    ${scBlocks(pd, wk)}
     <div class="note">Skill: ${esc(wk.skill)}. Sparring: ${esc(wk.sparring)}.</div></div>`;
+}
+
+// The S&C workout(s) named in the day's plan, spelled out, with this week's sets.
+function scBlocks(pd, wk){
+  const txt = [pd.am, pd.pm].filter(Boolean).join(' ');
+  return ['A', 'B'].filter(k => txt.includes('S&C ' + k)).map((k, i) => {
+    const w = SC_WEEKS[wk.n], s = SC[k];
+    const sets = w ? w[k === 'A' ? 0 : 1] : null;
+    const iv = txt.match(/intervals x (\d+)/);
+    return `<details class="sc"${i === 0 ? '' : ''}>
+      <summary><span>${esc(s.title)}</span><span class="sub">${sets ? sets + ' sets' : ''} ›</span></summary>
+      <div class="note" style="margin-top:6px">${esc(SC_INTRO)}${w ? ' ' + esc(w[2]) + '.' : ''}</div>
+      <div class="rows" style="border-top:0">${s.moves.map(([m, r, how]) =>
+        `<div class="row sc-move"><div><div>${esc(m)}</div><div class="sub">${esc(how)}</div></div><span class="sub">${sets ? sets + ' × ' : ''}${esc(r)}</span></div>`).join('')}</div>
+      <div class="note">${esc(s.note)}${k === 'A' && iv ? ' ' + esc(SC_INTERVALS) + ' ' + iv[1] + ' rounds today.' : ''}</div>
+    </details>`;
+  }).join('');
 }
 
 // A solo workout's name: its own (typed or synced), else bag work when FightCamp
